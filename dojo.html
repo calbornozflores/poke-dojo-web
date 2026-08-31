@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dojo — poke-dojo-web</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">poke<span>-dojo</span>-web</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="dojo.html" class="active">Dojo</a>
+      <a href="arena.html">Battle Arena</a>
+      <a href="daily.html">Daily Challenge</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="dojo-picker">
+      <h1 style="margin-bottom:0.4rem;">Choose a drill</h1>
+      <p style="color:var(--text-muted); margin-bottom:0;">All nine are open — jump straight in.</p>
+      <div class="picker-grid" id="mode-grid"></div>
+    </div>
+
+    <div id="dojo-game" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+        <button class="btn-secondary" id="back-to-picker">&larr; Change drill</button>
+        <h2 id="mode-heading" style="font-size:1.1rem;"></h2>
+      </div>
+
+      <div class="sidebar-stats">
+        <div class="stat-chip">Streak <b id="stat-streak">0</b></div>
+        <div class="stat-chip">Best <b id="stat-best">0</b></div>
+        <div class="stat-chip">Last <b id="stat-last">—</b></div>
+      </div>
+
+      <div class="timer-bar-track"><div class="timer-bar-fill" id="timer-bar"></div></div>
+
+      <div class="game-stage">
+        <div class="sprite-panel">
+          <div class="sprite-wrapper"><img id="pokemon-sprite" class="pokemon-sprite" alt="Mystery Pokémon" /></div>
+          <div class="pokemon-name-display hidden" id="pokemon-name-display"></div>
+        </div>
+
+        <div class="answer-zone">
+          <div id="answer-input-area"></div>
+          <button class="btn-primary" id="submit-btn">Submit</button>
+        </div>
+      </div>
+
+      <div class="result-panel hidden" id="result-panel">
+        <div class="score-line" id="result-score"></div>
+        <div class="stat-row"><span>Accuracy</span><span id="result-accuracy"></span></div>
+        <div class="stat-row"><span>Time used</span><span id="result-time"></span></div>
+        <div class="stat-row"><span>Correct answer</span><span id="result-answer"></span></div>
+        <button class="btn-primary" id="next-round-btn" style="margin-top:0.75rem;">Next round</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">poke-dojo-web — progress saved in this browser only.</footer>
+
+  <script src="js/pokemon-data.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/dojo.js"></script>
+</body>
+</html>

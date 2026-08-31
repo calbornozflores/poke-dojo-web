@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Battle Arena — poke-dojo-web</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">poke<span>-dojo</span>-web</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="dojo.html">Dojo</a>
+      <a href="arena.html" class="active">Battle Arena</a>
+      <a href="daily.html">Daily Challenge</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Mode select -->
+    <section id="arena-mode-select">
+      <h1 style="text-align:center; margin-bottom:1.5rem;">Battle Arena</h1>
+      <div class="arena-mode-select">
+        <button class="picker-btn" id="pick-vs">
+          <strong>VS</strong>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.3rem;">Two trainers, one keyboard. P1 = Q/W/E, P2 = I/O/P.</p>
+        </button>
+        <button class="picker-btn" id="pick-solo">
+          <strong>Solo</strong>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.3rem;">Three lives, a timer that keeps tightening.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- VS setup -->
+    <section id="vs-setup" class="hidden">
+      <h2 style="text-align:center; margin-bottom:1rem;">Set up VS</h2>
+      <div class="arena-setup">
+        <div>
+          <label>Player 1 name</label>
+          <input type="text" id="p1-name" class="arena-name-input" maxlength="20" placeholder="Trainer 1" />
+        </div>
+        <div>
+          <label>Player 2 name</label>
+          <input type="text" id="p2-name" class="arena-name-input" maxlength="20" placeholder="Trainer 2" />
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:0.4rem;">Rounds</label>
+          <div class="round-pills" id="round-pills">
+            <button class="round-pill" data-rounds="3">3</button>
+            <button class="round-pill selected" data-rounds="5">5</button>
+            <button class="round-pill" data-rounds="7">7</button>
+            <button class="round-pill" data-rounds="10">10</button>
+          </div>
+        </div>
+        <button class="btn-primary" id="vs-start-btn">Start match</button>
+        <button class="btn-secondary" id="vs-back-btn">&larr; Back</button>
+      </div>
+    </section>
+
+    <!-- VS play -->
+    <section id="vs-play" class="hidden">
+      <div class="arena-scoreboard">
+        <div class="player-score-box"><div class="p-name" id="vs-p1-name-lbl"></div><div class="p-score" id="vs-p1-score">0</div><div class="locked-in hidden" id="vs-p1-locked">locked in</div></div>
+        <div class="player-score-box"><div class="p-name" id="vs-round-lbl">Round 1</div></div>
+        <div class="player-score-box"><div class="p-name" id="vs-p2-name-lbl"></div><div class="p-score" id="vs-p2-score">0</div><div class="locked-in hidden" id="vs-p2-locked">locked in</div></div>
+      </div>
+      <div class="arena-reveal-track"><div class="arena-reveal-bar" id="vs-reveal-bar"></div></div>
+      <div class="arena-pokemon-stage"><img id="vs-sprite" class="arena-sprite silhouette" alt="Mystery Pokémon" /></div>
+      <div class="arena-options" id="vs-options"></div>
+    </section>
+
+    <!-- VS finished -->
+    <section id="vs-finished" class="hidden" style="text-align:center;">
+      <h2 id="vs-winner-line" style="margin-bottom:0.5rem;"></h2>
+      <p id="vs-final-scores" style="color:var(--text-muted); margin-bottom:1.5rem;"></p>
+      <button class="btn-primary" id="vs-play-again-btn">Play again</button>
+      <button class="btn-secondary" id="vs-change-mode-btn">Change mode</button>
+    </section>
+
+    <!-- Solo setup -->
+    <section id="solo-setup" class="hidden">
+      <h2 style="text-align:center; margin-bottom:1rem;">Set your keys</h2>
+      <p style="text-align:center; color:var(--text-muted); margin-bottom:1rem;">Pick 3 keys for options 1, 2, and 3 — click a slot, then press a key.</p>
+      <div class="keybind-setup" id="solo-keybind-slots"></div>
+      <div style="text-align:center; margin-top:1.5rem;">
+        <button class="btn-primary hidden" id="solo-start-btn">Start run</button>
+        <button class="btn-secondary" id="solo-back-btn">&larr; Back</button>
+      </div>
+    </section>
+
+    <!-- Solo play -->
+    <section id="solo-play" class="hidden">
+      <div class="sidebar-stats">
+        <div class="lives-row" id="solo-lives"></div>
+      </div>
+      <div class="sidebar-stats">
+        <div class="stat-chip">Round <b id="solo-round">1</b></div>
+        <div class="stat-chip">Score <b id="solo-score">0</b></div>
+        <div class="stat-chip">High score <b id="solo-high">0</b></div>
+      </div>
+      <div class="timer-bar-track"><div class="timer-bar-fill" id="solo-timer-bar"></div></div>
+      <div class="arena-pokemon-stage"><img id="solo-sprite" class="arena-sprite" alt="Mystery Pokémon" /></div>
+      <div class="arena-options" id="solo-options"></div>
+    </section>
+
+    <!-- Solo finished -->
+    <section id="solo-finished" class="hidden" style="text-align:center;">
+      <h2 style="margin-bottom:0.5rem;">Run over</h2>
+      <p id="solo-final-line" style="color:var(--text-muted); margin-bottom:1.5rem;"></p>
+      <button class="btn-primary" id="solo-play-again-btn">Play again</button>
+      <button class="btn-secondary" id="solo-change-mode-btn">Change mode</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">poke-dojo-web — progress saved in this browser only.</footer>
+
+  <script src="js/pokemon-data.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/arena.js"></script>
+</body>
+</html>

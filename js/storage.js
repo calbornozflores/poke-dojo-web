@@ -1,0 +1,113 @@
+// localStorage helpers — all game progress lives here, per browser, no
+// accounts. Replaces poke-dojo's GameResult/CompetitiveMatch/User tables.
+
+const Storage = (() => {
+  const PREFIX = "pokedojo:";
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(PREFIX + key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try {
+      localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    } catch (e) {
+      // Storage full or unavailable (private mode) — fail silently, the
+      // game still works, it just won't remember scores this session.
+    }
+  }
+
+  // --- Dojo: best score + cosmetic streak per sub-mode ---
+  function dojoBest(mode) {
+    return readJSON(`dojo:best:${mode}`, 0);
+  }
+
+  function dojoRecordScore(mode, score) {
+    const best = dojoBest(mode);
+    if (score > best) writeJSON(`dojo:best:${mode}`, score);
+    return Math.max(best, score);
+  }
+
+  // --- Arena: high scores ---
+  function arenaSoloHigh() {
+    return readJSON("arena:solo:high", 0);
+  }
+
+  function arenaSoloRecord(score) {
+    const best = arenaSoloHigh();
+    if (score > best) writeJSON("arena:solo:high", score);
+    return Math.max(best, score);
+  }
+
+  function arenaVsHistory() {
+    return readJSON("arena:vs:history", []);
+  }
+
+  function arenaVsRecordMatch(entry) {
+    const history = arenaVsHistory();
+    history.unshift(entry); // most recent first
+    writeJSON("arena:vs:history", history.slice(0, 20));
+  }
+
+  // --- Daily Challenge: streak + per-day guesses ---
+  function dailyStreak() {
+    return readJSON("daily:streak", { current: 0, lastSolvedDate: null });
+  }
+
+  function dailyRecordSolve(todayKey) {
+    const s = dailyStreak();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = Scoring.todayKey(yesterday);
+
+    if (s.lastSolvedDate === yesterdayKey) {
+      s.current = (s.current || 0) + 1;
+    } else if (s.lastSolvedDate === todayKey) {
+      // already solved today — no-op
+    } else {
+      s.current = 1;
+    }
+    s.lastSolvedDate = todayKey;
+    writeJSON("daily:streak", s);
+    return s;
+  }
+
+  function dailyGuesses(todayKey) {
+    return readJSON(`daily:guesses:${todayKey}`, []);
+  }
+
+  function dailyAddGuess(todayKey, guess) {
+    const guesses = dailyGuesses(todayKey);
+    guesses.push(guess);
+    writeJSON(`daily:guesses:${todayKey}`, guesses);
+    return guesses;
+  }
+
+  function dailySolved(todayKey) {
+    return readJSON(`daily:solved:${todayKey}`, false);
+  }
+
+  function dailyMarkSolved(todayKey) {
+    writeJSON(`daily:solved:${todayKey}`, true);
+  }
+
+  return {
+    dojoBest,
+    dojoRecordScore,
+    arenaSoloHigh,
+    arenaSoloRecord,
+    arenaVsHistory,
+    arenaVsRecordMatch,
+    dailyStreak,
+    dailyRecordSolve,
+    dailyGuesses,
+    dailyAddGuess,
+    dailySolved,
+    dailyMarkSolved,
+  };
+})();

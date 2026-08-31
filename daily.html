@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Challenge — poke-dojo-web</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">poke<span>-dojo</span>-web</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="dojo.html">Dojo</a>
+      <a href="arena.html">Battle Arena</a>
+      <a href="daily.html" class="active">Daily Challenge</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="daily-header">
+      <h1 style="margin-bottom:0.4rem;">Who's that Pokémon?</h1>
+      <p style="color:var(--text-muted); margin-bottom:0.5rem;">One mystery Pokémon, the same for every visitor today.</p>
+      <div class="daily-streak">Streak: <b id="streak-count">0</b></div>
+    </div>
+
+    <div id="solved-banner" class="solved-banner hidden">
+      <h2>Solved!</h2>
+      <p id="solved-line"></p>
+    </div>
+
+    <div id="guess-form-wrap">
+      <div class="daily-search-wrap">
+        <label for="daily-search" style="display:block; margin-bottom:0.4rem; text-align:center; color:var(--text-muted); font-size:0.85rem;">Type a name and pick from the list</label>
+        <input type="text" id="daily-search" autocomplete="off" placeholder="Search Pokémon…" />
+        <div id="daily-suggestions" class="daily-suggestions hidden"></div>
+      </div>
+    </div>
+
+    <div class="guess-list" id="guess-list"></div>
+  </main>
+
+  <footer class="site-footer">poke-dojo-web — today's Pokémon is picked by date alone, the same for everyone. Progress saved in this browser only.</footer>
+
+  <script src="js/pokemon-data.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/daily.js"></script>
+</body>
+</html>
