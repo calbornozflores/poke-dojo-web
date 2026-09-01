@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Battle Arena — poke-dojo-web</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -29,11 +31,13 @@
           </div>
           <strong>VS</strong>
           <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.3rem;">Two trainers, one keyboard. P1 = Q/W/E, P2 = I/O/P.</p>
+          <span class="card-stat hidden" id="vs-card-stat"></span>
         </button>
         <button class="picker-btn" id="pick-solo">
           <img class="arena-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/150.png" alt="" />
           <strong>Solo</strong>
           <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.3rem;">Three lives, a timer that keeps tightening.</p>
+          <span class="card-stat hidden" id="solo-card-stat"></span>
         </button>
       </div>
     </section>

@@ -387,6 +387,19 @@ function finishSoloRun() {
 document.addEventListener("DOMContentLoaded", async () => {
   await PokemonData.load();
 
+  const matchesPlayed = Storage.arenaVsHistory().length;
+  if (matchesPlayed > 0) {
+    const el = document.getElementById("vs-card-stat");
+    el.textContent = `${matchesPlayed} match${matchesPlayed === 1 ? "" : "es"} played`;
+    el.classList.remove("hidden");
+  }
+  const soloHigh = Storage.arenaSoloHigh();
+  if (soloHigh > 0) {
+    const el = document.getElementById("solo-card-stat");
+    el.textContent = `High score: ${soloHigh}`;
+    el.classList.remove("hidden");
+  }
+
   document.getElementById("pick-vs").addEventListener("click", vsSetup);
   document.getElementById("pick-solo").addEventListener("click", soloSetup);
 

@@ -27,8 +27,37 @@ let state = {
 };
 
 // Same icon convention as poke-dojo's sidebar: Pikachu=Name It,
-// Arceus=Guess the Number, Eevee=Guess the Type.
-const FAMILY_ICON_ID = { name: 25, number: 493, type: 133 };
+// Arceus=Guess the Number, Eevee=Guess the Type. Defaults match poke-dojo's
+// own default active submode per family.
+const DRILL_FAMILIES = [
+  {
+    family: "name",
+    title: "Name It",
+    iconId: 25,
+    desc: "See the artwork, type the name — or face just the silhouette on Hard.",
+    tiers: ["name_easy", "name_guess", "name_hard"],
+    defaultTier: "name_guess",
+  },
+  {
+    family: "number",
+    title: "Guess the Number",
+    iconId: 493,
+    desc: "Enter the Pokédex number — the hint shrinks from a range, to a generation, to nothing.",
+    tiers: ["number_easy", "number_medium", "number_guess"],
+    defaultTier: "number_easy",
+  },
+  {
+    family: "type",
+    title: "Guess the Type",
+    iconId: 133,
+    desc: "Identify its type — one guess on Easy, up to two among all eighteen on Hard.",
+    tiers: ["type_easy", "type_medium", "type_hard"],
+    defaultTier: "type_easy",
+  },
+];
+
+const selectedTier = {};
+for (const fam of DRILL_FAMILIES) selectedTier[fam.family] = fam.defaultTier;
 
 function modeByKey(key) {
   return DOJO_MODES.find((m) => m.key === key);
@@ -37,14 +66,48 @@ function modeByKey(key) {
 function renderPicker() {
   const grid = document.getElementById("mode-grid");
   grid.innerHTML = "";
-  for (const m of DOJO_MODES) {
-    const btn = document.createElement("button");
-    btn.className = "picker-btn";
-    const best = Storage.dojoBest(m.key);
-    const iconUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${FAMILY_ICON_ID[m.family]}.png`;
-    btn.innerHTML = `<img class="drill-icon" src="${iconUrl}" alt="" /><span class="tier">${m.tier}</span><br>${m.title}<div class="best">Best: ${best}</div>`;
-    btn.addEventListener("click", () => startMode(m.key));
-    grid.appendChild(btn);
+
+  for (const fam of DRILL_FAMILIES) {
+    const card = document.createElement("div");
+    card.className = "drill-card";
+
+    const iconUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${fam.iconId}.png`;
+    const head = document.createElement("div");
+    head.className = "drill-card-head";
+    head.innerHTML = `
+      <img class="drill-icon" src="${iconUrl}" alt="" />
+      <div><h3>${fam.title}</h3><p>${fam.desc}</p></div>
+    `;
+    card.appendChild(head);
+
+    const switchEl = document.createElement("div");
+    switchEl.className = "tier-switch";
+    for (const tierKey of fam.tiers) {
+      const m = modeByKey(tierKey);
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "tier-pill" + (selectedTier[fam.family] === tierKey ? " active" : "");
+      pill.textContent = m.tier;
+      pill.addEventListener("click", () => {
+        selectedTier[fam.family] = tierKey;
+        renderPicker();
+      });
+      switchEl.appendChild(pill);
+    }
+    card.appendChild(switchEl);
+
+    const currentKey = selectedTier[fam.family];
+    const foot = document.createElement("div");
+    foot.className = "drill-card-foot";
+    foot.innerHTML = `<span class="best">Best <b>${Storage.dojoBest(currentKey)}</b></span>`;
+    const playBtn = document.createElement("button");
+    playBtn.className = "btn-play";
+    playBtn.textContent = "Play ▶";
+    playBtn.addEventListener("click", () => startMode(currentKey));
+    foot.appendChild(playBtn);
+    card.appendChild(foot);
+
+    grid.appendChild(card);
   }
 }
 

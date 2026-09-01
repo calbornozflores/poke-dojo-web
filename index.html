@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>poke-dojo-web</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -23,11 +25,20 @@
       <p>Three Pokémon quiz games, no account, no server — your progress lives in this browser.</p>
     </section>
 
+    <div class="stats-strip">
+      <span><b>9</b> Dojo drills</span>
+      <span class="sep">·</span>
+      <span><b>2</b> Arena modes</span>
+      <span class="sep">·</span>
+      <span><b>1</b> Daily Challenge</span>
+    </div>
+
     <div class="mode-cards">
       <a class="mode-card-link" href="dojo.html">
         <img class="mode-card-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" alt="" />
         <h3>Dojo</h3>
         <p>Nine solo drills — name it, guess the number, guess the type — each in Easy, Medium, and Hard.</p>
+        <span class="card-stat">9 drills, 3 tiers each</span>
       </a>
       <a class="mode-card-link" href="arena.html">
         <div class="mode-card-icon pair">
@@ -36,11 +47,13 @@
         </div>
         <h3>Battle Arena</h3>
         <p>VS: two trainers, one keyboard, first to lock in the right answer. Solo: survive with three lives.</p>
+        <span class="card-stat">VS or Solo — 2 ways to play</span>
       </a>
       <a class="mode-card-link" href="daily.html">
         <img class="mode-card-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/132.png" alt="" />
         <h3>Daily Challenge</h3>
         <p>The same mystery Pokémon for every visitor, every day. Guess by name, get closer with each try.</p>
+        <span class="card-stat" id="daily-card-stat">1 mystery Pokémon a day</span>
       </a>
     </div>
   </main>
@@ -48,5 +61,14 @@
   <footer class="site-footer">
     poke-dojo-web — a static, client-side port of poke-dojo's games. No login, no leaderboard, no data leaves your browser.
   </footer>
+
+  <script src="js/storage.js"></script>
+  <script>
+    const streak = Storage.dailyStreak().current;
+    if (streak > 0) {
+      document.getElementById("daily-card-stat").textContent =
+        `${streak}-day streak going`;
+    }
+  </script>
 </body>
 </html>
