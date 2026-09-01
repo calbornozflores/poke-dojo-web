@@ -203,7 +203,12 @@ h3 { font-size: 1.3rem; }
   filter: drop-shadow(0 4px 14px rgba(108, 99, 255, 0.35));
 }
 .drill-card-head h3 { margin-bottom: 0.3rem; }
-.drill-card-head p { color: var(--text-muted); font-size: 0.87rem; }
+.drill-card-head p {
+  color: var(--text-muted);
+  font-size: 0.87rem;
+  line-height: 1.35;
+  min-height: 2.7em;
+}
 
 .tier-switch {
   display: flex;

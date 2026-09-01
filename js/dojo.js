@@ -34,7 +34,7 @@ const DRILL_FAMILIES = [
     family: "name",
     title: "Name It",
     iconId: 25,
-    desc: "See the artwork, type the name — or face just the silhouette on Hard.",
+    desc: "See the artwork, type the name — or face the silhouette on Hard.",
     tiers: ["name_easy", "name_guess", "name_hard"],
     defaultTier: "name_guess",
   },
@@ -42,17 +42,17 @@ const DRILL_FAMILIES = [
     family: "number",
     title: "Guess the Number",
     iconId: 493,
-    desc: "Enter the Pokédex number — the hint shrinks from a range, to a generation, to nothing.",
+    desc: "Enter the Pokédex number — hints shrink from a range to nothing.",
     tiers: ["number_easy", "number_medium", "number_guess"],
-    defaultTier: "number_easy",
+    defaultTier: "number_medium",
   },
   {
     family: "type",
     title: "Guess the Type",
     iconId: 133,
-    desc: "Identify its type — one guess on Easy, up to two among all eighteen on Hard.",
+    desc: "Identify its type — one guess on Easy, two among all eighteen on Hard.",
     tiers: ["type_easy", "type_medium", "type_hard"],
-    defaultTier: "type_easy",
+    defaultTier: "type_medium",
   },
 ];
 
@@ -187,9 +187,6 @@ function buildRoundUI() {
       input.type = "text";
       input.autocomplete = "off";
       input.id = "free-text-input";
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") submitRound();
-      });
       inputArea.appendChild(label);
       inputArea.appendChild(input);
       setTimeout(() => input.focus(), 0);
@@ -219,9 +216,6 @@ function buildRoundUI() {
     input.min = 1;
     input.max = 1025;
     input.id = "number-input";
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") submitRound();
-    });
     inputArea.appendChild(label);
     inputArea.appendChild(hintEl);
     inputArea.appendChild(input);
@@ -373,4 +367,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("submit-btn").addEventListener("click", submitRound);
   document.getElementById("next-round-btn").addEventListener("click", nextRound);
   document.getElementById("back-to-picker").addEventListener("click", backToPicker);
+
+  // Enter submits the round (any mode — text input, number input, or a
+  // choice already picked with the mouse); pressing Enter again once the
+  // solution is showing advances to the next round.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    if (document.getElementById("dojo-game").classList.contains("hidden")) return;
+    e.preventDefault();
+    if (!state.submitted) submitRound();
+    else nextRound();
+  });
 });
