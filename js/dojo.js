@@ -26,6 +26,10 @@ let state = {
   selectedTypes: [],
 };
 
+// Same icon convention as poke-dojo's sidebar: Pikachu=Name It,
+// Arceus=Guess the Number, Eevee=Guess the Type.
+const FAMILY_ICON_ID = { name: 25, number: 493, type: 133 };
+
 function modeByKey(key) {
   return DOJO_MODES.find((m) => m.key === key);
 }
@@ -37,7 +41,8 @@ function renderPicker() {
     const btn = document.createElement("button");
     btn.className = "picker-btn";
     const best = Storage.dojoBest(m.key);
-    btn.innerHTML = `<span class="tier">${m.tier}</span><br>${m.title}<div class="best">Best: ${best}</div>`;
+    const iconUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${FAMILY_ICON_ID[m.family]}.png`;
+    btn.innerHTML = `<img class="drill-icon" src="${iconUrl}" alt="" /><span class="tier">${m.tier}</span><br>${m.title}<div class="best">Best: ${best}</div>`;
     btn.addEventListener("click", () => startMode(m.key));
     grid.appendChild(btn);
   }
