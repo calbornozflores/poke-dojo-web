@@ -3,6 +3,8 @@
 // with zero server coordination. Streak and guesses live in localStorage.
 
 let todayKey, answer, guesses;
+let currentResults = [];
+let highlightIndex = -1;
 
 function distanceColor(d) {
   if (d <= 0.2) return "green";
@@ -65,6 +67,8 @@ function submitGuess(guessPokemon) {
 }
 
 function renderSuggestions(results) {
+  currentResults = results;
+  highlightIndex = -1;
   const box = document.getElementById("daily-suggestions");
   if (results.length === 0) {
     box.classList.add("hidden");
@@ -72,19 +76,35 @@ function renderSuggestions(results) {
     return;
   }
   box.innerHTML = "";
-  for (const p of results) {
+  results.forEach((p, i) => {
     const btn = document.createElement("button");
     btn.className = "daily-suggestion-item";
     btn.innerHTML = `<img src="${p.sprite_url}" alt="" /> ${p.name}`;
-    btn.addEventListener("click", () => {
-      submitGuess(p);
-      document.getElementById("daily-search").value = "";
-      box.classList.add("hidden");
-      box.innerHTML = "";
-    });
+    btn.addEventListener("click", () => selectSuggestion(p));
+    btn.addEventListener("mouseenter", () => setHighlight(i));
     box.appendChild(btn);
-  }
+  });
   box.classList.remove("hidden");
+}
+
+function setHighlight(index) {
+  const box = document.getElementById("daily-suggestions");
+  const items = box.querySelectorAll(".daily-suggestion-item");
+  items.forEach((el, i) => el.classList.toggle("highlighted", i === index));
+  highlightIndex = index;
+  if (index >= 0 && items[index]) items[index].scrollIntoView({ block: "nearest" });
+}
+
+function selectSuggestion(p) {
+  submitGuess(p);
+  const input = document.getElementById("daily-search");
+  input.value = "";
+  currentResults = [];
+  highlightIndex = -1;
+  const box = document.getElementById("daily-suggestions");
+  box.classList.add("hidden");
+  box.innerHTML = "";
+  input.focus();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -105,6 +125,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   searchInput.addEventListener("input", () => {
     const results = PokemonData.search(searchInput.value);
     renderSuggestions(results);
+  });
+  searchInput.addEventListener("keydown", (e) => {
+    const box = document.getElementById("daily-suggestions");
+    if (box.classList.contains("hidden") || currentResults.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlight(Math.min(highlightIndex + 1, currentResults.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlight(Math.max(highlightIndex - 1, 0));
+    } else if (e.key === "Enter" && highlightIndex >= 0) {
+      e.preventDefault();
+      selectSuggestion(currentResults[highlightIndex]);
+    } else if (e.key === "Escape") {
+      box.classList.add("hidden");
+    }
   });
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".daily-search-wrap")) {

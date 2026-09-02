@@ -674,6 +674,7 @@ input[type="text"]:focus, input[type="number"]:focus {
   font-size: 0.9rem;
 }
 .daily-suggestion-item:hover, .daily-suggestion-item:focus-visible { background: var(--surface); }
+.daily-suggestion-item.highlighted { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
 .daily-suggestion-item img { width: 28px; height: 28px; }
 
 .guess-list { display: flex; flex-direction: column; gap: 0.6rem; max-width: 560px; margin: 0 auto; }
