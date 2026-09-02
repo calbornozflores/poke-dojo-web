@@ -73,6 +73,29 @@ const PokemonData = (() => {
     return _loaded;
   }
 
+  // Daily Challenge closeness: a precomputed 1025x1025 byte matrix, built
+  // offline (tools/) from each Pokemon's Pokedex description + evolutionary
+  // line, embedded locally and percentile-normalized. The browser never
+  // computes a distance itself, only looks one up.
+  let _distanceMatrix = null;
+  let _distanceLoaded = null;
+  const DISTANCE_MATRIX_N = 1025;
+
+  async function loadDistanceMatrix() {
+    if (_distanceLoaded) return _distanceLoaded;
+    _distanceLoaded = fetch("data/description_distance.u8")
+      .then((r) => r.arrayBuffer())
+      .then((buf) => {
+        _distanceMatrix = new Uint8Array(buf);
+        return _distanceMatrix;
+      });
+    return _distanceLoaded;
+  }
+
+  function descriptionDistance(idA, idB) {
+    return _distanceMatrix[(idA - 1) * DISTANCE_MATRIX_N + (idB - 1)] / 255;
+  }
+
   function all() {
     return _all;
   }
@@ -136,5 +159,16 @@ const PokemonData = (() => {
     return results;
   }
 
-  return { load, all, byId, randomOne, randomUnused, sample, pickWrongOptions, search };
+  return {
+    load,
+    all,
+    byId,
+    randomOne,
+    randomUnused,
+    sample,
+    pickWrongOptions,
+    search,
+    loadDistanceMatrix,
+    descriptionDistance,
+  };
 })();

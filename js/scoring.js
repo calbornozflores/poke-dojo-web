@@ -88,11 +88,11 @@ const Scoring = (() => {
     return (roundNumber - 30) / 20.0;
   }
 
-  // Daily Challenge closeness (daily_challenge.py:37-40).
+  // Daily Challenge closeness: looked up from a precomputed matrix built
+  // offline from each Pokemon's Pokedex description + evolutionary line
+  // (poke-dojo-web/tools/) — not computed in the browser at all.
   function dailyDistance(guessPokemon, answerPokemon) {
-    const wordMatch = fuzzyRatio(guessPokemon.name, answerPokemon.name) / 100;
-    const pokedexProximity = (1025 - Math.abs(guessPokemon.id - answerPokemon.id)) / 1025;
-    return Math.round((1 - (0.5 * wordMatch + 0.5 * pokedexProximity)) * 10000) / 10000;
+    return PokemonData.descriptionDistance(guessPokemon.id, answerPokemon.id);
   }
 
   // Daily Challenge's mystery Pokemon: a pure function of the calendar date,

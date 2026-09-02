@@ -1,1 +1,4 @@
 .DS_Store
+tools/.venv/
+tools/cache/
+__pycache__/

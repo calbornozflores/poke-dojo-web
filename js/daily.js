@@ -88,7 +88,7 @@ function renderSuggestions(results) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  await PokemonData.load();
+  await Promise.all([PokemonData.load(), PokemonData.loadDistanceMatrix()]);
 
   todayKey = Scoring.todayKey();
   answer = PokemonData.byId(Scoring.dailyPokemonId());
