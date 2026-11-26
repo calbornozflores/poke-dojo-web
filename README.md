@@ -1,6 +1,6 @@
 # poke-dojo-web
 
-Three Pokémon quiz games, running entirely in your browser — no server, no
+Four Pokémon games, running entirely in your browser — no server, no
 account, no login. This is a static client-side port of the game modes from
 `poke-dojo` (a private FastAPI app): the scoring formulas, round mechanics,
 and timers are ported as-is, but every backend call and database write has
@@ -15,8 +15,15 @@ been replaced with plain JavaScript and `localStorage`.
 - **Daily Challenge** — the same mystery Pokémon for every visitor, every
   day, picked by a deterministic date formula (no server needed to keep it
   in sync). Guess by name and get closeness feedback.
+- **Sopa de letras** — word search with Pokémon names in Spanish. The level
+  is an editable integer with no upper limit (starts at 1; the last one is
+  remembered in this browser). `js/sopa-gen.js` maps level → difficulty:
+  word count, allowed directions (→↓ up to all 8), name length and
+  familiarity, grid density, crossings, look-alike names, decoy fragments and
+  biased filler letters. Grid size saturates at 40×40; past that the level keeps
+  rising through density and decoys. Tests: `node --test 'tests/*.test.mjs'`.
 
-Progress — best scores, high scores, and your Daily Challenge streak — is
+Progress — best scores, high scores, your Daily Challenge streak and Sopa levels/times — is
 saved to `localStorage` in your own browser. There's no account and no
 shared leaderboard; nothing you do here is visible to anyone else.
 

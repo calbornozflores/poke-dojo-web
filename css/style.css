@@ -709,3 +709,59 @@ input[type="text"]:focus, input[type="number"]:focus {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Sopa de letras ---------- */
+main.sopa-main { max-width: 1280px; }
+.sopa-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+.sopa-level { display: flex; align-items: center; gap: 0.4rem; }
+.sopa-level label { color: var(--text-muted); font-size: 0.85rem; }
+.sopa-level .btn-secondary { padding: 0.5rem 0.85rem; }
+.sopa-level input {
+  width: 8.5rem; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.55rem 0.7rem; color: var(--text);
+  font-family: var(--font-display); font-weight: 700; font-size: 1rem; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sopa-level input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sopa-info { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem; }
+
+.sopa-stage { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
+/* keep the whole board on screen on short laptop displays */
+.sopa-board-wrap { flex: 1 1 520px; max-width: min(720px, max(440px, calc(100vh - 290px))); min-width: 0; }
+.sopa-board {
+  container-type: inline-size;
+  display: grid; width: 100%; aspect-ratio: 1;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 0.4rem; box-sizing: border-box;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.sopa-cell {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; color: var(--text);
+  font-size: calc((100cqw - 0.8rem) / var(--n) * 0.55);
+  border-radius: 6px; cursor: pointer;
+}
+.sopa-cell.sel { background: var(--accent); color: #fff; }
+.sopa-cell.found { background: hsl(var(--h) 60% 32%); color: #fff; }
+
+.sopa-words { flex: 1 1 280px; min-width: 260px; }
+.sopa-words h2 { font-size: 1.05rem; margin-bottom: 0.75rem; }
+.sopa-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.6rem;
+  max-height: 80vh; overflow-y: auto; padding-right: 0.25rem;
+}
+.sopa-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 0.5rem 0.35rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+}
+.sopa-card img { width: 72px; height: 72px; object-fit: contain; }
+.sopa-card-name { font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
+.sopa-card.found { border-color: hsl(var(--h) 60% 45%); }
+.sopa-card.found img { opacity: 0.45; }
+.sopa-card.found .sopa-card-name { text-decoration: line-through; color: var(--text-muted); }
+.sopa-card.found .sopa-card-name::before { content: "✓ "; color: var(--green); text-decoration: none; display: inline-block; }
+
+@media (max-width: 768px) {
+  .sopa-board-wrap { flex-basis: 100%; max-width: none; }
+  .sopa-cards { max-height: none; }
+}

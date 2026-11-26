@@ -54,6 +54,26 @@ const Storage = (() => {
     writeJSON("arena:vs:history", history.slice(0, 20));
   }
 
+  // --- Sopa de letras: last level used + best time (seconds) per level ---
+  function sopaLevel() {
+    const n = Number(readJSON("sopa:level", 1));
+    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
+  }
+
+  function sopaSetLevel(level) {
+    writeJSON("sopa:level", level);
+  }
+
+  function sopaBest(level) {
+    return readJSON(`sopa:best:${level}`, null);
+  }
+
+  function sopaRecordTime(level, seconds) {
+    const best = sopaBest(level);
+    if (best === null || seconds < best) writeJSON(`sopa:best:${level}`, seconds);
+    return best === null ? seconds : Math.min(best, seconds);
+  }
+
   // --- Daily Challenge: streak + per-day guesses ---
   function dailyStreak() {
     return readJSON("daily:streak", { current: 0, lastSolvedDate: null });
@@ -109,5 +129,9 @@ const Storage = (() => {
     dailyAddGuess,
     dailySolved,
     dailyMarkSolved,
+    sopaLevel,
+    sopaSetLevel,
+    sopaBest,
+    sopaRecordTime,
   };
 })();

@@ -16,13 +16,14 @@
       <a href="dojo.html">Dojo</a>
       <a href="arena.html">Battle Arena</a>
       <a href="daily.html">Daily Challenge</a>
+      <a href="sopa.html">Sopa de letras</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
       <h1>Train. Battle. Solve one a day.</h1>
-      <p>Three Pokémon quiz games, no account, no server — your progress lives in this browser.</p>
+      <p>Four Pokémon games, no account, no server — your progress lives in this browser.</p>
     </section>
 
     <div class="stats-strip">
@@ -31,6 +32,8 @@
       <span><b>2</b> Arena modes</span>
       <span class="sep">·</span>
       <span><b>1</b> Daily Challenge</span>
+      <span class="sep">·</span>
+      <span><b>1</b> Sopa de letras</span>
     </div>
 
     <div class="mode-cards">
@@ -55,6 +58,12 @@
         <p>The same mystery Pokémon for every visitor, every day. Guess by name, get closer with each try.</p>
         <span class="card-stat" id="daily-card-stat">1 mystery Pokémon a day</span>
       </a>
+      <a class="mode-card-link" href="sopa.html">
+        <img class="mode-card-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/133.png" alt="" />
+        <h3>Sopa de letras</h3>
+        <p>Encuentra nombres de Pokémon en una cuadrícula. Elige tu nivel: sin límite, y cada número es más difícil.</p>
+        <span class="card-stat" id="sopa-card-stat">Nivel 1, sin tope</span>
+      </a>
     </div>
   </main>
 
@@ -68,6 +77,10 @@
     if (streak > 0) {
       document.getElementById("daily-card-stat").textContent =
         `${streak}-day streak going`;
+    }
+    const sopaLevel = Storage.sopaLevel();
+    if (sopaLevel > 1) {
+      document.getElementById("sopa-card-stat").textContent = `Tu nivel: ${sopaLevel}`;
     }
   </script>
 </body>
