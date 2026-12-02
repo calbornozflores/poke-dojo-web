@@ -44,6 +44,7 @@
     forfeitIfPlaying();
     level = MemoriceGen.sanitizeLevel(value);
     levelInput.value = String(level);
+    $("memo-level-label").textContent = String(level);
     Storage.memoriceSetLevel(level);
     newGame();
   }
@@ -67,6 +68,10 @@
   $("memo-again").addEventListener("click", () => newGame());
   $("memo-next").addEventListener("click", () => setLevel(level + 1));
   $("memo-ready").addEventListener("click", () => endPreview());
+  $("memo-gear").addEventListener("click", () => {
+    const open = $("memo-settings").classList.toggle("hidden") === false;
+    $("memo-gear").setAttribute("aria-expanded", String(open));
+  });
 
   // ---- Elo ----------------------------------------------------------------
   // Abandoning a board after missing is a loss against it (half K, so a
@@ -123,9 +128,9 @@
   function renderInfo() {
     const p = dealt.params;
     const opp = Math.round(MemoriceGen.opponentRating(p, options.preview));
-    let text = `Nivel ${level} · ${p.groups} Pokémon × ${p.copies} copias = ${p.cards} cartas · rating del tablero ${opp}`;
+    let text = `${p.groups} Pokémon × ${p.copies} copias = ${p.cards} cartas · rating del tablero ${opp}`;
     if (!options.preview) text += " · sin vista previa";
-    if (p.saturated) text += " · tamaño máximo: en niveles más altos suben los parecidos y baja la vista previa";
+    if (p.saturated) text += " · tamaño máximo: más nivel = más parecidos y menos vista previa";
     $("memo-info").textContent = text;
   }
 
@@ -242,18 +247,19 @@
     const u = applyElo(score, 1, true);
     const best = Storage.memoriceRecordTime(level, p.copies, options.preview, Math.round(secs));
     $("memo-best").textContent = fmtTime(best);
+    $("memo-win-n").textContent = String(level);
     $("memo-win-line").textContent =
-      `Nivel ${level} en ${fmtTime(secs)} · ${state.misses} ${state.misses === 1 ? "fallo" : "fallos"} · mejor: ${fmtTime(best)}`;
+      `${fmtTime(secs)} · ${state.misses} ${state.misses === 1 ? "fallo" : "fallos"} · mejor ${fmtTime(best)}`;
     const sign = u.delta >= 0 ? "+" : "−";
     $("memo-win-elo").textContent =
-      `Elo ${Math.round(u.elo)} (${sign}${Math.abs(u.delta).toFixed(1)}) · rendimiento ${Math.round(u.score * 100)}% contra un tablero de rating ${Math.round(u.opp)}`;
+      `Elo ${Math.round(u.elo)} (${sign}${Math.abs(u.delta).toFixed(1)}) · rendimiento ${Math.round(u.score * 100)}%`;
     $("memo-win").classList.remove("hidden");
-    $("memo-win").scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     $("memo-next").focus({ preventScroll: true });
   }
 
   // ---- boot ---------------------------------------------------------------
   levelInput.value = String(level);
+  $("memo-level-label").textContent = String(level);
   renderOptions();
   renderElo();
   PokemonData.load().then(() => {
