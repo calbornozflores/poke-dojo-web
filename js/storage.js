@@ -74,6 +74,64 @@ const Storage = (() => {
     return best === null ? seconds : Math.min(best, seconds);
   }
 
+  // --- Memorice: level, variants, best time per board kind, Elo + history ---
+  function memoriceLevel() {
+    const n = Number(readJSON("memorice:level", 1));
+    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
+  }
+
+  function memoriceSetLevel(level) {
+    writeJSON("memorice:level", level);
+  }
+
+  function memoriceOptions() {
+    const o = readJSON("memorice:options", {}) || {};
+    const c = Math.floor(Number(o.copies));
+    return {
+      preview: o.preview !== false,
+      copies: Number.isFinite(c) ? Math.max(2, Math.min(6, c)) : 2,
+    };
+  }
+
+  function memoriceSetOptions(options) {
+    writeJSON("memorice:options", options);
+  }
+
+  const memoriceBestKey = (level, copies, preview) =>
+    `memorice:best:${level}:${copies}:${preview ? "p" : "b"}`;
+
+  function memoriceBest(level, copies, preview) {
+    return readJSON(memoriceBestKey(level, copies, preview), null);
+  }
+
+  function memoriceRecordTime(level, copies, preview, seconds) {
+    const best = memoriceBest(level, copies, preview);
+    if (best === null || seconds < best) writeJSON(memoriceBestKey(level, copies, preview), seconds);
+    return best === null ? seconds : Math.min(best, seconds);
+  }
+
+  function memoriceElo() {
+    const e = readJSON("memorice:elo", { elo: 1000, games: 0 }) || {};
+    return {
+      elo: Number.isFinite(e.elo) ? e.elo : 1000,
+      games: Number.isFinite(e.games) ? e.games : 0,
+    };
+  }
+
+  function memoriceSetElo(elo, games) {
+    writeJSON("memorice:elo", { elo, games });
+  }
+
+  function memoriceHistory() {
+    return readJSON("memorice:history", []);
+  }
+
+  function memoricePushHistory(entry) {
+    const h = memoriceHistory();
+    h.unshift(entry); // most recent first
+    writeJSON("memorice:history", h.slice(0, 50));
+  }
+
   // --- Daily Challenge: streak + per-day guesses ---
   function dailyStreak() {
     return readJSON("daily:streak", { current: 0, lastSolvedDate: null });
@@ -133,5 +191,15 @@ const Storage = (() => {
     sopaSetLevel,
     sopaBest,
     sopaRecordTime,
+    memoriceLevel,
+    memoriceSetLevel,
+    memoriceOptions,
+    memoriceSetOptions,
+    memoriceBest,
+    memoriceRecordTime,
+    memoriceElo,
+    memoriceSetElo,
+    memoriceHistory,
+    memoricePushHistory,
   };
 })();

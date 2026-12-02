@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Memorice — poke-dojo-web</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">poke-dojo</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="dojo.html">Dojo</a>
+      <a href="arena.html">Battle Arena</a>
+      <a href="daily.html">Daily Challenge</a>
+      <a href="sopa.html">Sopa de letras</a>
+      <a href="memorice.html" class="active">Memorice</a>
+    </nav>
+  </header>
+
+  <main class="sopa-main">
+    <h1 style="margin-bottom:0.4rem;">Memorice Pokémon</h1>
+    <p style="color:var(--text-muted); margin-bottom:1rem;">
+      Voltea cartas de una en una. Cada Pokémon tiene varias copias y hay que dar con todas <b>en cadena</b>:
+      si una carta no es del mismo Pokémon, todo el turno se vuelve a tapar. Sin tiempo límite; tus aciertos y fallos mueven tu Elo.
+    </p>
+
+    <div class="sopa-controls">
+      <div class="sopa-level">
+        <label for="memo-level">Nivel</label>
+        <button type="button" class="btn-secondary" id="memo-minus" aria-label="Bajar nivel">−</button>
+        <input type="number" id="memo-level" min="1" step="1" value="1" inputmode="numeric" />
+        <button type="button" class="btn-secondary" id="memo-plus" aria-label="Subir nivel">+</button>
+      </div>
+      <div class="sopa-level">
+        <label>Copias</label>
+        <button type="button" class="btn-secondary" id="memo-copies-minus" aria-label="Menos copias">−</button>
+        <b id="memo-copies" class="memo-copies" aria-live="polite">2</b>
+        <button type="button" class="btn-secondary" id="memo-copies-plus" aria-label="Más copias">+</button>
+      </div>
+      <button type="button" class="memo-toggle" id="memo-preview" aria-pressed="true"
+              title="Al empezar se ven todas las cartas unos segundos">Vista previa</button>
+      <button type="button" class="btn-primary" id="memo-new">Nueva partida</button>
+    </div>
+    <div class="sopa-controls">
+      <span class="stat-chip">Tiempo <b id="memo-time">0:00</b></span>
+      <span class="stat-chip">Grupos <b id="memo-count">0/0</b></span>
+      <span class="stat-chip">Fallos <b id="memo-misses">0</b></span>
+      <span class="stat-chip">Mejor <b id="memo-best">—</b></span>
+      <span class="stat-chip" title="Sube con aciertos y baja con fallos, contra la dificultad de cada tablero">Elo <b id="memo-elo">1000</b></span>
+    </div>
+    <p class="sopa-info" id="memo-info"></p>
+
+    <div id="memo-loading" style="color:var(--text-muted);">Cargando Pokémon…</div>
+
+    <div class="memo-stage hidden" id="memo-stage">
+      <div class="memo-banner hidden" id="memo-banner" role="status">
+        <span>Memoriza: <b id="memo-countdown">0</b> s</span>
+        <button type="button" class="btn-secondary" id="memo-ready">¡Listo!</button>
+      </div>
+      <div class="memo-board" id="memo-board" role="grid" aria-label="Tablero de memorice"></div>
+      <div class="result-panel hidden" id="memo-win">
+        <div class="score-line good">¡Tablero completo!</div>
+        <div id="memo-win-line" style="color:var(--text-muted);"></div>
+        <div id="memo-win-elo" class="memo-elo-line"></div>
+        <div style="margin-top:0.6rem;">
+          <button type="button" class="btn-secondary" id="memo-again">Repetir nivel</button>
+          <button type="button" class="btn-primary" id="memo-next">Siguiente nivel</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    poke-dojo-web — el nivel, tu Elo y tus mejores tiempos se guardan solo en este navegador.
+  </footer>
+
+  <script src="js/pokemon-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/memorice-gen.js"></script>
+  <script src="js/memorice.js"></script>
+</body>
+</html>

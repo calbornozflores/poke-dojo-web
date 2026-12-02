@@ -17,6 +17,7 @@
       <a href="arena.html">Battle Arena</a>
       <a href="daily.html">Daily Challenge</a>
       <a href="sopa.html">Sopa de letras</a>
+      <a href="memorice.html">Memorice</a>
     </nav>
   </header>
 
@@ -64,6 +65,12 @@
         <p>Encuentra nombres de Pokémon en una cuadrícula. Elige tu nivel: sin límite, y cada número es más difícil.</p>
         <span class="card-stat" id="sopa-card-stat">Nivel 1, sin tope</span>
       </a>
+      <a class="mode-card-link" href="memorice.html">
+        <img class="mode-card-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/151.png" alt="" />
+        <h3>Memorice</h3>
+        <p>Voltea cartas y encuentra todas las copias de cada Pokémon, en cadena. Con Elo, niveles sin tope y 2 a 6 copias.</p>
+        <span class="card-stat" id="memorice-card-stat">Elo 1000</span>
+      </a>
     </div>
   </main>
 
@@ -77,6 +84,11 @@
     if (streak > 0) {
       document.getElementById("daily-card-stat").textContent =
         `${streak}-day streak going`;
+    }
+    const memo = Storage.memoriceElo();
+    if (memo.games > 0) {
+      document.getElementById("memorice-card-stat").textContent =
+        `Elo ${Math.round(memo.elo)} · nivel ${Storage.memoriceLevel()}`;
     }
     const sopaLevel = Storage.sopaLevel();
     if (sopaLevel > 1) {

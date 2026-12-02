@@ -66,7 +66,8 @@ button {
 }
 .navbar nav {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
   font-size: 0.95rem;
 }
 .navbar nav a { color: var(--text-muted); }
@@ -764,4 +765,58 @@ main.sopa-main { max-width: 1280px; }
 @media (max-width: 768px) {
   .sopa-board-wrap { flex-basis: 100%; max-width: none; }
   .sopa-cards { max-height: none; }
+}
+
+/* ---------- Memorice ---------- */
+.memo-copies { min-width: 1.5rem; text-align: center; font-family: var(--font-display); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.memo-toggle {
+  background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.5rem 1rem; font: inherit; font-weight: 600; cursor: pointer;
+}
+.memo-toggle:hover, .memo-toggle:focus-visible { border-color: var(--accent); }
+.memo-toggle.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.memo-stage { max-width: min(760px, max(440px, calc(100vh - 330px))); }
+.memo-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  background: var(--surface2); border: 1px solid var(--accent); border-radius: var(--radius);
+  padding: 0.5rem 0.9rem; margin-bottom: 0.6rem;
+}
+.memo-board {
+  display: grid; gap: 0.4rem; width: 100%;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 0.5rem; box-sizing: border-box; user-select: none; -webkit-user-select: none;
+}
+.memo-card {
+  appearance: none; border: 0; padding: 0; background: none; cursor: pointer;
+  aspect-ratio: 1; perspective: 600px; min-width: 0;
+}
+.memo-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.memo-inner {
+  display: block; position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform 0.28s ease;
+}
+.memo-card.up .memo-inner { transform: rotateY(180deg); }
+.memo-face {
+  position: absolute; inset: 0; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.memo-back {
+  background: repeating-linear-gradient(45deg, var(--surface2) 0 8px, #1d2848 8px 16px);
+  border: 1px solid var(--border);
+}
+.memo-card:hover .memo-back { border-color: var(--accent); }
+.memo-front { transform: rotateY(180deg); background: #f1f5f9; border: 2px solid var(--border); }
+.memo-front img { width: 92%; height: 92%; object-fit: contain; pointer-events: none; }
+.memo-card.miss .memo-front { border-color: var(--red); background: #fee2e2; }
+.memo-card.found .memo-front { border-color: hsl(var(--h) 60% 45%); background: hsl(var(--h) 70% 90%); }
+.memo-elo-line { color: var(--text); font-weight: 600; margin-top: 0.3rem; font-variant-numeric: tabular-nums; }
+#memo-win { margin-top: 0.8rem; }
+
+@media (max-width: 768px) {
+  .memo-stage { max-width: none; }
+  .memo-board { gap: 0.25rem; padding: 0.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memo-inner { transition: none; }
 }

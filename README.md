@@ -1,6 +1,6 @@
 # poke-dojo-web
 
-Four Pokémon games, running entirely in your browser — no server, no
+Five Pokémon games, running entirely in your browser — no server, no
 account, no login. This is a static client-side port of the game modes from
 `poke-dojo` (a private FastAPI app): the scoring formulas, round mechanics,
 and timers are ported as-is, but every backend call and database write has
@@ -22,8 +22,17 @@ been replaced with plain JavaScript and `localStorage`.
   familiarity, grid density, crossings, look-alike names, decoy fragments and
   biased filler letters. Grid size saturates at 40×40; past that the level keeps
   rising through density and decoys. Tests: `node --test 'tests/*.test.mjs'`.
+- **Memorice** — flip cards to find every copy of each Pokémon, in a chain: with
+  N copies per Pokémon (2–6, a stepper), a wrong card anywhere in the chain turns
+  the whole turn back down. Unbounded level like the sopa (`js/memorice-gen.js`:
+  board capped at 96 cards, then look-alikes and a shorter preview keep raising it).
+  Variants: a timed preview of all cards on/off, and the number of copies. The clock
+  is informational. **Elo**: each board is an opponent rated by its difficulty; your
+  result is misses vs. a perfect-memory bot's unavoidable misses (0 with preview),
+  so hits and misses move your rating; abandoning a board after a miss counts as a
+  loss at half weight. Tests: `node --test 'tests/*.test.mjs'`.
 
-Progress — best scores, high scores, your Daily Challenge streak and Sopa levels/times — is
+Progress — best scores, high scores, your Daily Challenge streak, Sopa levels/times and Memorice Elo/levels — is
 saved to `localStorage` in your own browser. There's no account and no
 shared leaderboard; nothing you do here is visible to anyone else.
 
