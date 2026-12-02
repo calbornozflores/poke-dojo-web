@@ -6,6 +6,13 @@
   const boardEl = $("memo-board");
   const levelInput = $("memo-level");
   const MISS_MS = 900;
+  // Soft tint behind each artwork, by the Pokémon's primary type.
+  const TYPE_COLORS = {
+    normal: "#a8a77a", fire: "#ee8130", water: "#6390f0", electric: "#f7d02c", grass: "#7ac74c",
+    ice: "#96d9d6", fighting: "#c22e28", poison: "#a33ea1", ground: "#e2bf65", flying: "#a98ff3",
+    psychic: "#f95587", bug: "#a6b91a", rock: "#b6a136", ghost: "#735797", dragon: "#6f35fc",
+    dark: "#705746", steel: "#b7b7ce", fairy: "#d685ad",
+  };
 
   let pokemon = null;
   let level = MemoriceGen.sanitizeLevel(Storage.memoriceLevel());
@@ -71,6 +78,7 @@
   $("memo-gear").addEventListener("click", () => {
     const open = $("memo-settings").classList.toggle("hidden") === false;
     $("memo-gear").setAttribute("aria-expanded", String(open));
+    layoutBoard();
   });
 
   // ---- Elo ----------------------------------------------------------------
@@ -141,9 +149,6 @@
   }
 
   function renderBoard() {
-    const { cols } = dealt.params;
-    boardEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-    boardEl.style.setProperty("--cols", cols);
     const frag = document.createDocumentFragment();
     for (const c of dealt.cards) {
       const b = document.createElement("button");
@@ -158,6 +163,7 @@
       back.className = "memo-face memo-back";
       const front = document.createElement("span");
       front.className = "memo-face memo-front";
+      front.style.setProperty("--tc", TYPE_COLORS[c.p.type1] || "#94a3b8");
       const img = document.createElement("img");
       img.alt = "";
       img.loading = "lazy";
@@ -174,9 +180,45 @@
     }
     boardEl.replaceChildren(frag);
     $("memo-stage").classList.remove("hidden");
+    layoutBoard();
   }
 
   const cardEl = (i) => boardEl.children[i];
+
+  // ---- layout: use all the room the viewport leaves ---------------------------
+  // Pick the column count that makes the (square) cards as large as possible
+  // for the available rectangle; among near-ties prefer the fullest last row.
+  function layoutBoard() {
+    if (!dealt) return;
+    const stage = $("memo-stage");
+    if (stage.classList.contains("hidden")) return;
+    const n = dealt.params.cards;
+    const cs = getComputedStyle(boardEl);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
+    const main = stage.parentElement;
+    const mcs = getComputedStyle(main);
+    const availW = main.clientWidth - parseFloat(mcs.paddingLeft) - parseFloat(mcs.paddingRight);
+    const footer = document.querySelector(".site-footer");
+    const top = stage.getBoundingClientRect().top + window.scrollY;
+    const availH = window.innerHeight - top - (footer ? footer.offsetHeight : 0) - 14;
+
+    const fit = (cols) => {
+      const rows = Math.ceil(n / cols);
+      const s = Math.min((availW - padX - gap * (cols - 1)) / cols, (availH - padY - gap * (rows - 1)) / rows);
+      return { cols, rows, s, empty: cols * rows - n };
+    };
+    const all = [];
+    for (let cols = 1; cols <= n; cols++) all.push(fit(cols));
+    const best = Math.max(...all.map((f) => f.s));
+    const pick = all.filter((f) => f.s >= best * 0.93).sort((a, b) => a.empty - b.empty || b.s - a.s)[0];
+    const size = Math.max(28, Math.floor(pick.s));
+    boardEl.style.gridTemplateColumns = `repeat(${pick.cols}, ${size}px)`;
+    boardEl.style.gridAutoRows = `${size}px`;
+    stage.style.width = `${pick.cols * size + gap * (pick.cols - 1) + padX}px`;
+  }
+  window.addEventListener("resize", layoutBoard);
 
   // ---- preview ------------------------------------------------------------
   // Two phases: a 3-2-1 "get ready" over the face-down board, then the reveal.

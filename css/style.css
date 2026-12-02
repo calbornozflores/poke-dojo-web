@@ -771,7 +771,7 @@ main.sopa-main { max-width: 1280px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body.memo-page .navbar { padding: 0.6rem 1.25rem; }
 body.memo-page .site-footer { padding: 0.5rem; font-size: 0.72rem; }
-main.memo-main { max-width: 900px; padding: 0.9rem 0.75rem 0.5rem; text-align: center; }
+main.memo-main { max-width: none; padding: 0.7rem 0.6rem 0.4rem; text-align: center; }
 
 .memo-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin: 0.4rem 0 0.9rem; }
 .memo-bar .stat-chip { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
@@ -823,16 +823,15 @@ main.memo-main { max-width: 900px; padding: 0.9rem 0.75rem 0.5rem; text-align: c
 .memo-loading { color: var(--text-muted); font-size: 0.85rem; }
 
 /* board: as large as fits the viewport, centered */
-.memo-stage { position: relative; margin: 0 auto; width: min(100%, max(280px, calc(100vh - 200px))); }
-@supports (height: 100dvh) { .memo-stage { width: min(100%, max(280px, calc(100dvh - 200px))); } }
+.memo-stage { position: relative; margin: 0 auto; }  /* width set by layoutBoard() */
 .memo-board {
-  display: grid; gap: 0.35rem; width: 100%;
+  display: grid; gap: 0.35rem; width: 100%; justify-content: center; align-content: start;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 0.45rem; box-sizing: border-box; user-select: none; -webkit-user-select: none;
 }
 .memo-card {
   appearance: none; border: 0; padding: 0; background: none; cursor: pointer;
-  aspect-ratio: 1; perspective: 600px; min-width: 0;
+  width: 100%; height: 100%; perspective: 600px; min-width: 0;
 }
 .memo-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .memo-inner {
@@ -849,10 +848,16 @@ main.memo-main { max-width: 900px; padding: 0.9rem 0.75rem 0.5rem; text-align: c
   border: 1px solid var(--border);
 }
 .memo-card:hover .memo-back { border-color: var(--accent); }
-.memo-front { transform: rotateY(180deg); background: #f1f5f9; border: 2px solid var(--border); }
-.memo-front img { width: 92%; height: 92%; object-fit: contain; pointer-events: none; }
-.memo-card.miss .memo-front { border-color: var(--red); background: #fee2e2; }
-.memo-card.found .memo-front { border-color: hsl(var(--h) 60% 45%); background: hsl(var(--h) 70% 90%); }
+.memo-front {
+  transform: rotateY(180deg); --tc: #94a3b8;
+  /* white pool behind the art, type colour only toward the edges */
+  background:
+    radial-gradient(circle at 50% 46%, #fff 0 42%, color-mix(in srgb, var(--tc) 22%, #fff) 78%, color-mix(in srgb, var(--tc) 48%, #fff) 100%);
+  border: 2px solid color-mix(in srgb, var(--tc) 55%, #fff);
+}
+.memo-front img { width: 94%; height: 94%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(15, 15, 26, 0.28)); }
+.memo-card.miss .memo-front { border-color: var(--red); box-shadow: inset 0 0 0 3px var(--red), inset 0 0 18px rgba(239, 68, 68, 0.55); }
+.memo-card.found .memo-front { border-color: hsl(var(--h) 60% 45%); box-shadow: inset 0 0 0 3px hsl(var(--h) 60% 45%); }
 
 /* win: replaces the board's visual focus instead of adding height */
 .memo-ready {
@@ -882,7 +887,6 @@ main.memo-main { max-width: 900px; padding: 0.9rem 0.75rem 0.5rem; text-align: c
 
 @media (max-width: 768px) {
   .memo-board { gap: 0.2rem; padding: 0.3rem; }
-  .memo-stage { width: min(100%, max(280px, calc(100vh - 240px))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .memo-inner { transition: none; }
