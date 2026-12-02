@@ -6,7 +6,7 @@
   <title>Memorice — poke-dojo-web</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body class="memo-page">
   <header class="navbar">
@@ -34,7 +34,7 @@
         Memoriza <b id="memo-countdown">0</b> s
         <button type="button" class="memo-mini" id="memo-ready">¡Listo!</button>
       </span>
-      <button type="button" class="memo-gear" id="memo-gear" aria-expanded="false" aria-controls="memo-settings" title="Configuración" aria-label="Configuración">⚙</button>
+      <button type="button" class="memo-gear" id="memo-gear" aria-expanded="false" aria-controls="memo-settings" title="Configuración"><span aria-hidden="true">⚙</span> Ajustes</button>
     </div>
 
     <section class="memo-settings hidden" id="memo-settings" aria-label="Configuración">
@@ -63,6 +63,13 @@
 
     <div class="memo-stage hidden" id="memo-stage">
       <div class="memo-board" id="memo-board" role="grid" aria-label="Tablero de memorice"></div>
+      <div class="memo-ready hidden" id="memo-ready-screen" role="status" aria-live="polite">
+        <div class="memo-ready-card">
+          <div class="memo-win-kicker">Nivel <span id="memo-ready-level">1</span></div>
+          <div class="memo-ready-text">Prepárate para memorizar</div>
+          <div class="memo-ready-count" id="memo-ready-count">3</div>
+        </div>
+      </div>
       <div class="memo-win hidden" id="memo-win" role="dialog" aria-label="Nivel completado">
         <div class="memo-win-card">
           <div class="memo-win-kicker">¡Completado!</div>
@@ -82,9 +89,9 @@
     tu nivel, Elo y tiempos se guardan solo en este navegador
   </footer>
 
-  <script src="js/pokemon-data.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/memorice-gen.js"></script>
-  <script src="js/memorice.js"></script>
+  <script src="js/pokemon-data.js?v=3"></script>
+  <script src="js/storage.js?v=3"></script>
+  <script src="js/memorice-gen.js?v=3"></script>
+  <script src="js/memorice.js?v=3"></script>
 </body>
 </html>

@@ -771,28 +771,29 @@ main.sopa-main { max-width: 1280px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body.memo-page .navbar { padding: 0.6rem 1.25rem; }
 body.memo-page .site-footer { padding: 0.5rem; font-size: 0.72rem; }
-main.memo-main { max-width: 900px; padding: 0.6rem 0.75rem 0.4rem; text-align: center; }
+main.memo-main { max-width: 900px; padding: 0.9rem 0.75rem 0.5rem; text-align: center; }
 
-.memo-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; }
-.memo-bar .stat-chip { padding: 0.25rem 0.6rem; font-size: 0.78rem; }
+.memo-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin: 0.4rem 0 0.9rem; }
+.memo-bar .stat-chip { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
 .memo-level-chip {
-  font-family: var(--font-display); font-size: 0.85rem; color: var(--text-muted);
-  background: var(--surface2); border: 1px solid var(--accent); border-radius: 8px; padding: 0.25rem 0.7rem;
+  font-family: var(--font-display); font-size: 0.9rem; color: var(--text-muted);
+  background: var(--surface2); border: 1px solid var(--accent); border-radius: 8px; padding: 0.3rem 0.95rem;
 }
-.memo-level-chip b { color: var(--text); font-size: 1rem; }
+.memo-level-chip b { color: var(--text); font-size: 1.1rem; }
 .memo-preview-chip {
   display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem;
   background: var(--accent); color: #fff; border-radius: 8px; padding: 0.15rem 0.3rem 0.15rem 0.6rem;
 }
 .memo-gear {
   appearance: none; background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);
-  border-radius: 8px; width: 2rem; height: 1.9rem; font-size: 1rem; line-height: 1; cursor: pointer;
+  border-radius: 8px; padding: 0.35rem 0.9rem; font: inherit; font-size: 0.85rem; font-weight: 600; line-height: 1.2; cursor: pointer;
 }
+.memo-gear span { font-size: 1rem; }
 .memo-gear:hover, .memo-gear:focus-visible, .memo-gear[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
 
 .memo-settings {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1.1rem;
-  max-width: 620px; margin: 0 auto 0.6rem; padding: 0.55rem 0.8rem;
+  max-width: 640px; margin: 0 auto 0.8rem; padding: 0.8rem 1rem;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
 }
 .memo-row { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--text-muted); }
@@ -822,8 +823,8 @@ main.memo-main { max-width: 900px; padding: 0.6rem 0.75rem 0.4rem; text-align: c
 .memo-loading { color: var(--text-muted); font-size: 0.85rem; }
 
 /* board: as large as fits the viewport, centered */
-.memo-stage { position: relative; margin: 0 auto; width: min(100%, max(280px, calc(100vh - 175px))); }
-@supports (height: 100dvh) { .memo-stage { width: min(100%, max(280px, calc(100dvh - 175px))); } }
+.memo-stage { position: relative; margin: 0 auto; width: min(100%, max(280px, calc(100vh - 200px))); }
+@supports (height: 100dvh) { .memo-stage { width: min(100%, max(280px, calc(100dvh - 200px))); } }
 .memo-board {
   display: grid; gap: 0.35rem; width: 100%;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -854,6 +855,16 @@ main.memo-main { max-width: 900px; padding: 0.6rem 0.75rem 0.4rem; text-align: c
 .memo-card.found .memo-front { border-color: hsl(var(--h) 60% 45%); background: hsl(var(--h) 70% 90%); }
 
 /* win: replaces the board's visual focus instead of adding height */
+.memo-ready {
+  position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 15, 26, 0.8); border-radius: var(--radius); backdrop-filter: blur(3px);
+}
+.memo-ready-card { text-align: center; padding: 1rem 1.5rem; }
+.memo-ready-text { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 4vw, 1.6rem); margin-top: 0.3rem; }
+.memo-ready-count {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(4rem, 16vw, 7rem); line-height: 1;
+  color: var(--accent-hover); font-variant-numeric: tabular-nums;
+}
 .memo-win {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   background: rgba(15, 15, 26, 0.72); border-radius: var(--radius); backdrop-filter: blur(2px);
@@ -871,7 +882,7 @@ main.memo-main { max-width: 900px; padding: 0.6rem 0.75rem 0.4rem; text-align: c
 
 @media (max-width: 768px) {
   .memo-board { gap: 0.2rem; padding: 0.3rem; }
-  .memo-stage { width: min(100%, max(280px, calc(100vh - 215px))); }
+  .memo-stage { width: min(100%, max(280px, calc(100vh - 240px))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .memo-inner { transition: none; }

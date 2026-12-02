@@ -116,6 +116,7 @@
     boardKey = `${level}:${options.copies}:${options.preview}`;
     $("memo-win").classList.add("hidden");
     $("memo-banner").classList.add("hidden");
+    $("memo-ready-screen").classList.add("hidden");
     $("memo-time").textContent = "0:00";
     renderBoard();
     updateStats();
@@ -178,8 +179,25 @@
   const cardEl = (i) => boardEl.children[i];
 
   // ---- preview ------------------------------------------------------------
+  // Two phases: a 3-2-1 "get ready" over the face-down board, then the reveal.
+  const READY_SECS = 3;
+
   function startPreview() {
     locked = true;
+    let wait = READY_SECS;
+    $("memo-ready-level").textContent = String(level);
+    $("memo-ready-count").textContent = String(wait);
+    $("memo-ready-screen").classList.remove("hidden");
+    previewId = setInterval(() => {
+      wait--;
+      if (wait > 0) { $("memo-ready-count").textContent = String(wait); return; }
+      clearInterval(previewId);
+      $("memo-ready-screen").classList.add("hidden");
+      revealPreview();
+    }, 1000);
+  }
+
+  function revealPreview() {
     for (const el of boardEl.children) el.classList.add("up");
     let left = Math.ceil(dealt.params.previewSecs);
     $("memo-countdown").textContent = String(left);
