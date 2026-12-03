@@ -6,9 +6,9 @@
   <title>Sopa de letras — poke-dojo-web</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
-<body>
+<body class="memo-page">
   <header class="navbar">
     <div class="brand">poke-dojo</div>
     <nav>
@@ -21,54 +21,59 @@
     </nav>
   </header>
 
-  <main class="sopa-main">
-    <h1 style="margin-bottom:0.4rem;">Sopa de letras Pokémon</h1>
-    <p style="color:var(--text-muted); margin-bottom:1rem;">
-      Encuentra los nombres en la cuadrícula: horizontal, vertical o diagonal, y al derecho o al revés según el nivel.
-      Arrastra sobre las letras, o toca la primera y la última.
-    </p>
+  <main class="memo-main sopa-main">
+    <h1 class="sr-only">Sopa de letras Pokémon</h1>
 
-    <div class="sopa-controls">
-      <div class="sopa-level">
-        <label for="sopa-level">Nivel</label>
-        <button type="button" class="btn-secondary" id="sopa-minus" aria-label="Bajar nivel">−</button>
-        <input type="number" id="sopa-level" min="1" step="1" value="1" inputmode="numeric" />
-        <button type="button" class="btn-secondary" id="sopa-plus" aria-label="Subir nivel">+</button>
-      </div>
-      <button type="button" class="btn-primary" id="sopa-new">Nueva sopa</button>
-      <span class="stat-chip">Tiempo <b id="sopa-time">0:00</b></span>
-      <span class="stat-chip">Encontrados <b id="sopa-count">0/0</b></span>
-      <span class="stat-chip">Mejor <b id="sopa-best">—</b></span>
+    <div class="memo-bar">
+      <span class="memo-level-chip" title="Nivel actual">Nivel <b id="sopa-level-label">1</b></span>
+      <span class="stat-chip">⏱ <b id="sopa-time">0:00</b></span>
+      <span class="stat-chip" title="Pokémon encontrados">Encontrados <b id="sopa-count">0/0</b></span>
+      <span class="stat-chip" title="Mejor tiempo en este nivel">Mejor <b id="sopa-best">—</b></span>
+      <button type="button" class="memo-gear" id="sopa-gear" aria-expanded="false" aria-controls="sopa-settings" title="Configuración"><span aria-hidden="true">⚙</span> Ajustes</button>
     </div>
-    <p class="sopa-info" id="sopa-info"></p>
 
-    <div id="sopa-loading" style="color:var(--text-muted);">Cargando Pokémon…</div>
+    <section class="memo-settings hidden" id="sopa-settings" aria-label="Configuración">
+      <div class="memo-row">
+        <label for="sopa-level">Nivel</label>
+        <button type="button" class="memo-mini" id="sopa-minus" aria-label="Bajar nivel">−</button>
+        <input type="number" id="sopa-level" min="1" step="1" value="1" inputmode="numeric" />
+        <button type="button" class="memo-mini" id="sopa-plus" aria-label="Subir nivel">+</button>
+      </div>
+      <div class="memo-row">
+        <button type="button" class="memo-mini memo-mini-primary" id="sopa-new">Nueva sopa</button>
+      </div>
+      <p class="memo-info" id="sopa-info"></p>
+      <p class="memo-info">Encuentra los nombres: horizontal, vertical o diagonal, y al derecho o al revés según el nivel. Arrastra sobre las letras, o toca la primera y la última.</p>
+    </section>
+
+    <div id="sopa-loading" class="memo-loading">Cargando Pokémon…</div>
 
     <div class="sopa-stage hidden" id="sopa-stage">
-      <div class="sopa-board-wrap">
+      <div class="sopa-board-wrap" id="sopa-wrap">
         <div class="sopa-board" id="sopa-board" role="grid" aria-label="Sopa de letras"></div>
-        <div class="result-panel hidden" id="sopa-win">
-          <div class="score-line good">¡Sopa completa!</div>
-          <div id="sopa-win-line" style="color:var(--text-muted);"></div>
-          <div style="margin-top:0.6rem;">
-            <button type="button" class="btn-primary" id="sopa-next">Siguiente nivel</button>
+        <div class="memo-win hidden" id="sopa-win">
+          <div class="memo-win-card">
+            <div class="memo-win-kicker">¡Sopa completa!</div>
+            <div class="memo-win-line" id="sopa-win-line"></div>
+            <div class="memo-win-actions">
+              <button type="button" class="memo-mini memo-mini-primary" id="sopa-next">Siguiente nivel</button>
+            </div>
           </div>
         </div>
       </div>
-      <aside class="sopa-words" aria-label="Pokémon escondidos">
-        <h2>Pokémon escondidos</h2>
+      <aside class="sopa-words" id="sopa-words" aria-label="Pokémon escondidos">
         <div class="sopa-cards" id="sopa-cards"></div>
       </aside>
     </div>
   </main>
 
   <footer class="site-footer">
-    poke-dojo-web — el nivel y tus mejores tiempos se guardan solo en este navegador.
+    tu nivel y tiempos se guardan solo en este navegador
   </footer>
 
-  <script src="js/pokemon-data.js?v=4"></script>
-  <script src="js/storage.js?v=4"></script>
-  <script src="js/sopa-gen.js?v=4"></script>
-  <script src="js/sopa.js?v=4"></script>
+  <script src="js/pokemon-data.js?v=5"></script>
+  <script src="js/storage.js?v=5"></script>
+  <script src="js/sopa-gen.js?v=5"></script>
+  <script src="js/sopa.js?v=5"></script>
 </body>
 </html>

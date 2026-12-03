@@ -27,6 +27,7 @@
   function setLevel(value, { regenerate = true } = {}) {
     level = SopaGen.sanitizeLevel(value);
     levelInput.value = String(level);
+    $("sopa-level-label").textContent = String(level);
     Storage.sopaSetLevel(level);
     if (regenerate) newPuzzle();
   }
@@ -37,6 +38,50 @@
   $("sopa-plus").addEventListener("click", () => setLevel(level + 1));
   $("sopa-new").addEventListener("click", () => newPuzzle());
   $("sopa-next").addEventListener("click", () => setLevel(level + 1));
+
+  $("sopa-gear").addEventListener("click", () => {
+    const open = $("sopa-settings").classList.toggle("hidden") === false;
+    $("sopa-gear").setAttribute("aria-expanded", String(open));
+    layoutSopa();
+  });
+  window.addEventListener("resize", () => layoutSopa());
+
+  // Fit board + word list to the free viewport: the board is square and as big
+  // as possible; the list goes beside it (1-4 columns) or below on narrow screens.
+  const ROW = 28, COLW = 150, GAP = 12;
+  function layoutSopa() {
+    if (!puzzle) return;
+    const stage = $("sopa-stage"), wrap = $("sopa-wrap"), words = $("sopa-words");
+    const main = document.querySelector("main");
+    const cs = getComputedStyle(main);
+    const availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const footer = document.querySelector(".site-footer");
+    const availH = window.innerHeight - stage.getBoundingClientRect().top
+      - footer.offsetHeight - parseFloat(cs.paddingBottom) - 6;
+    const n = puzzle.words.length;
+    const MIN = 220;
+    let best = null;
+    // beside: pick the column count that leaves the biggest square
+    for (let cols = 1; cols <= 4; cols++) {
+      const rows = Math.ceil(n / cols);
+      if (rows * ROW + (rows - 1) * 2 > availH && cols < 4) continue;
+      const listW = cols * COLW + (cols - 1) * 10;
+      const side = Math.min(availW - listW - GAP, availH);
+      if (!best || side > best.side) best = { side, cols, rows, below: false };
+    }
+    // below: list under the board (narrow screens)
+    const bcols = Math.max(1, Math.floor((availW + 10) / (COLW + 10)));
+    const brows = Math.ceil(n / bcols);
+    const listH = brows * (ROW + 2);
+    const bside = Math.min(availW, Math.max(availH - listH - GAP, MIN));
+    if (!best || best.side < MIN || bside > best.side) best = { side: bside, cols: bcols, rows: brows, below: true };
+    const side = Math.max(Math.floor(best.side), 120);
+    stage.classList.toggle("below", best.below);
+    wrap.style.width = wrap.style.height = side + "px";
+    words.style.setProperty("--rows", best.rows);
+    words.style.setProperty("--colw", COLW + "px");
+    words.style.maxWidth = "100%";
+  }
 
   // ---- puzzle lifecycle -------------------------------------------------
   function newPuzzle() {
@@ -51,6 +96,7 @@
     renderCards();
     renderInfo();
     updateCount();
+    layoutSopa();
     const best = Storage.sopaBest(level);
     $("sopa-best").textContent = best === null ? "—" : fmtTime(best);
     startTimer();
@@ -68,6 +114,7 @@
     const { size, letters } = puzzle;
     boardEl.style.setProperty("--n", size);
     boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+    boardEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
     const frag = document.createDocumentFragment();
     for (let i = 0; i < letters.length; i++) {
       const d = document.createElement("div");
@@ -188,7 +235,6 @@
     $("sopa-time").textContent = fmtTime(secs);
     $("sopa-win-line").textContent = `Nivel ${level} en ${fmtTime(secs)} · mejor: ${fmtTime(best)}`;
     $("sopa-win").classList.remove("hidden");
-    $("sopa-win").scrollIntoView({ block: "nearest", behavior: "smooth" });
     $("sopa-next").focus({ preventScroll: true });
   }
 
