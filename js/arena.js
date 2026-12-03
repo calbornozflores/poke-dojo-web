@@ -37,11 +37,9 @@ function renderOptionButtons(containerId, options, { showKeyHints } = {}) {
       const p1k = Object.keys(VS_P1_KEYS).find((k) => VS_P1_KEYS[k] === i);
       const p2k = Object.keys(VS_P2_KEYS).find((k) => VS_P2_KEYS[k] === i);
       hint = `<span class="key-hint">${p1k.toUpperCase()}</span> <span class="key-hint">${p2k.toUpperCase()}</span>`;
-    } else if (showKeyHints === "solo") {
-      const k = soloState.keys[i];
-      hint = k ? `<span class="key-hint">${k.toUpperCase()}</span>` : "";
     }
-    btn.innerHTML = `${opt.name}<br>${hint}`;
+    // solo: the player chose the keys on the setup screen, so no hint here
+    btn.innerHTML = `<span class="arena-option-name">${opt.name}</span>${hint ? `<span class="key-hints">${hint}</span>` : ""}`;
     grid.appendChild(btn);
   });
   return grid;

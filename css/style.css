@@ -607,6 +607,9 @@ input[type="text"]:focus, input[type="number"]:focus {
   color: var(--text);
   text-transform: capitalize;
 }
+.arena-option-btn { justify-content: center; min-height: 5.5rem; }
+.arena-option-name { font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 1.9rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; text-align: center; }
+.arena-option-btn .key-hints { display: flex; gap: 0.4rem; }
 .arena-option-btn .key-hint {
   font-size: 0.7rem;
   color: var(--text-muted);
