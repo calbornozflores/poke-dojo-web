@@ -175,6 +175,7 @@ function buildRoundUI() {
           grid.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
           state.roundData.selected = opt.name;
+          submitRound();
         });
         grid.appendChild(btn);
       }
@@ -371,6 +372,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Enter submits the round (any mode — text input, number input, or a
   // choice already picked with the mouse); pressing Enter again once the
   // solution is showing advances to the next round.
+  // Name It Easy: ←/↓/→, Q/W/E and 1/2/3 pick the first/second/third option
+  // and submit immediately.
+  const CHOICE_KEYS = {
+    ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2,
+    q: 0, w: 1, e: 2,
+    1: 0, 2: 1, 3: 2,
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.mode?.key !== "name_easy" || state.submitted) return;
+    if (document.getElementById("dojo-game").classList.contains("hidden")) return;
+    const idx = CHOICE_KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (idx === undefined) return;
+    const btn = document.querySelectorAll("#answer-input-area .choice-btn")[idx];
+    if (!btn) return;
+    e.preventDefault();
+    btn.click();
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;
     if (document.getElementById("dojo-game").classList.contains("hidden")) return;
