@@ -110,8 +110,30 @@
     $("sopa-info").textContent = text;
   }
 
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const inkEl = $("sopa-ink");
+  let selLine = null;
+  // Draw cells first..last as one rounded capsule (a thick round-capped line).
+  function capsule(first, last, color, opacity) {
+    const n = puzzle.size;
+    const el = document.createElementNS(SVGNS, "line");
+    const d = 0.001; // zero-length lines don't always render their caps
+    el.setAttribute("x1", (first % n) + 0.5);
+    el.setAttribute("y1", Math.floor(first / n) + 0.5);
+    el.setAttribute("x2", (last % n) + 0.5 + (first === last ? d : 0));
+    el.setAttribute("y2", Math.floor(last / n) + 0.5);
+    el.setAttribute("stroke-width", 0.8);
+    el.setAttribute("stroke", color);
+    el.setAttribute("stroke-opacity", opacity);
+    inkEl.appendChild(el);
+    return el;
+  }
+
   function renderBoard() {
     const { size, letters } = puzzle;
+    inkEl.setAttribute("viewBox", `0 0 ${size} ${size}`);
+    inkEl.replaceChildren();
+    selLine = null;
     boardEl.style.setProperty("--n", size);
     boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
     boardEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
@@ -203,6 +225,8 @@
     for (const i of previewCells) boardEl.children[i].classList.remove("sel");
     previewCells = cells;
     for (const i of cells) boardEl.children[i].classList.add("sel");
+    if (selLine) { selLine.remove(); selLine = null; }
+    if (cells.length) selLine = capsule(cells[0], cells[cells.length - 1], "#6c63ff", 0.95);
   }
 
   function finishSelection(a, b) {
@@ -215,11 +239,9 @@
   function markFound(w, cells) {
     found.add(w.word);
     const hue = (found.size * 47) % 360;
-    for (const i of cells) {
-      const el = boardEl.children[i];
-      el.classList.add("found");
-      el.style.setProperty("--h", hue);
-    }
+    for (const i of cells) boardEl.children[i].classList.add("found");
+    const ink = capsule(cells[0], cells[cells.length - 1], `hsl(${hue} 60% 38%)`, 0.9);
+    if (selLine) inkEl.insertBefore(ink, selLine);
     const card = cardsEl.querySelector(`[data-word="${w.word}"]`);
     if (card) { card.classList.add("found"); card.style.setProperty("--h", hue); }
     updateCount();
