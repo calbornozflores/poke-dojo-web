@@ -370,7 +370,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("back-to-picker").addEventListener("click", backToPicker);
 
   // Enter submits the round (any mode — text input, number input, or a
-  // choice already picked with the mouse); pressing Enter again once the
+  // choice already picked with the mouse); any key once the
   // solution is showing advances to the next round.
   // Name It Easy: ←/↓/→, Q/W/E and 1/2/3 pick the first/second/third option
   // and submit immediately.
@@ -388,14 +388,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = document.querySelectorAll("#answer-input-area .choice-btn")[idx];
     if (!btn) return;
     e.preventDefault();
+    e.stopImmediatePropagation(); // this keypress submits; it must not also advance
     btn.click();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter") return;
     if (document.getElementById("dojo-game").classList.contains("hidden")) return;
+    if (state.submitted) {
+      // solution showing: any key advances (but not bare modifiers, browser
+      // shortcuts, or auto-repeat of the key that just submitted)
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab"].includes(e.key)) return;
+      e.preventDefault();
+      nextRound();
+      return;
+    }
+    if (e.key !== "Enter") return;
     e.preventDefault();
-    if (!state.submitted) submitRound();
-    else nextRound();
+    submitRound();
   });
 });
