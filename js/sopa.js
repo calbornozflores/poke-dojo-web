@@ -37,6 +37,7 @@
   $("sopa-minus").addEventListener("click", () => setLevel(level - 1));
   $("sopa-plus").addEventListener("click", () => setLevel(level + 1));
   $("sopa-new").addEventListener("click", () => newPuzzle());
+  $("sopa-again").addEventListener("click", () => newPuzzle());
   $("sopa-next").addEventListener("click", () => setLevel(level + 1));
 
   $("sopa-gear").addEventListener("click", () => {
@@ -46,9 +47,18 @@
   });
   window.addEventListener("resize", () => layoutSopa());
 
-  // Fit board + word list to the free viewport: the board is square and as big
-  // as possible; the list goes beside it (1-4 columns) or below on narrow screens.
-  const ROW = 28, COLW = 150, GAP = 12;
+  // Fit board + word list to the free viewport. The board is square and as big as
+  // possible; the list goes beside it or below, and its rows (artwork + name) grow
+  // from ROW_MIN to ROW_MAX to use whatever space the board leaves over.
+  const ROW_MIN = 28, ROW_MAX = 52, ROW_GAP = 2, COL_GAP = 10, GAP = 12, MIN_SIDE = 220;
+  const measureCtx = document.createElement("canvas").getContext("2d");
+  let nameEm = 6;             // widest name of the puzzle, in em
+
+  function measureNames() {
+    measureCtx.font = `600 100px ${getComputedStyle(cardsEl).fontFamily}`;
+    nameEm = Math.max(...puzzle.words.map((w) => measureCtx.measureText(`✓ ${w.display}`).width)) / 100;
+  }
+
   function layoutSopa() {
     if (!puzzle) return;
     const stage = $("sopa-stage"), wrap = $("sopa-wrap"), words = $("sopa-words");
@@ -59,27 +69,42 @@
     const availH = window.innerHeight - stage.getBoundingClientRect().top
       - footer.offsetHeight - parseFloat(cs.paddingBottom) - 6;
     const n = puzzle.words.length;
-    const MIN = 220;
-    let best = null;
-    // beside: pick the column count that leaves the biggest square
-    for (let cols = 1; cols <= 4; cols++) {
-      const rows = Math.ceil(n / cols);
-      if (rows * ROW + (rows - 1) * 2 > availH && cols < 4) continue;
-      const listW = cols * COLW + (cols - 1) * 10;
-      const side = Math.min(availW - listW - GAP, availH);
-      if (!best || side > best.side) best = { side, cols, rows, below: false };
+
+    const options = [];
+    for (let row = ROW_MIN; row <= ROW_MAX; row++) {
+      // name font is row / 2 (see .sopa-card-name); 14px = gap + padding
+      const colw = Math.ceil(row + nameEm * row * 0.5 + 14);
+      for (let cols = 1; cols <= n; cols++) {
+        const listW = cols * colw + (cols - 1) * COL_GAP;
+        if (listW > availW && cols > 1) break;
+        const rows = Math.ceil(n / cols);
+        const listH = rows * row + (rows - 1) * ROW_GAP;
+        const opt = { row, colw, cols, rows };
+        // very long lists never fit: 4 columns that scroll beat a tiny board
+        const fits = listH <= availH || (row === ROW_MIN && cols === 4);
+        if (fits) options.push({ ...opt, below: false, side: Math.min(availW - listW - GAP, availH) });
+        const room = availH - listH - GAP;
+        // at the minimum row size the page may scroll; bigger rows must earn their place
+        if (room >= MIN_SIDE || row === ROW_MIN) {
+          options.push({ ...opt, below: true, side: Math.min(availW, Math.max(room, MIN_SIDE)) });
+        }
+      }
     }
-    // below: list under the board (narrow screens)
-    const bcols = Math.max(1, Math.floor((availW + 10) / (COLW + 10)));
-    const brows = Math.ceil(n / bcols);
-    const listH = brows * (ROW + 2);
-    const bside = Math.min(availW, Math.max(availH - listH - GAP, MIN));
-    if (!best || best.side < MIN || bside > best.side) best = { side: bside, cols: bcols, rows: brows, below: true };
+    // Biggest rows among the layouts that keep the board (nearly) as big as it can
+    // be. Only a roomy board may give up a little; on a phone it keeps every pixel.
+    const maxSide = Math.max(...options.map((o) => o.side));
+    const floor = Math.max(maxSide * 0.92, Math.min(maxSide, 560));
+    // Ties: a compact list below (fewer rows), a slim one beside (fewer columns).
+    const span = (o) => (o.below ? o.rows : o.cols);
+    const best = options.filter((o) => o.side >= floor)
+      .sort((a, b) => b.row - a.row || b.side - a.side || a.below - b.below || span(a) - span(b))[0];
+
     const side = Math.max(Math.floor(best.side), 120);
     stage.classList.toggle("below", best.below);
     wrap.style.width = wrap.style.height = side + "px";
     words.style.setProperty("--rows", best.rows);
-    words.style.setProperty("--colw", COLW + "px");
+    words.style.setProperty("--row", best.row + "px");
+    words.style.setProperty("--colw", best.colw + "px");
     words.style.maxWidth = "100%";
   }
 
@@ -91,11 +116,13 @@
     finished = false;
     anchor = null;
     previewCells = [];
+    Celebrate.stop();
     $("sopa-win").classList.add("hidden");
     renderBoard();
     renderCards();
     renderInfo();
     updateCount();
+    measureNames();
     layoutSopa();
     const best = Storage.sopaBest(level);
     $("sopa-best").textContent = best === null ? "—" : fmtTime(best);
@@ -158,6 +185,9 @@
       const img = document.createElement("img");
       img.alt = "";
       img.loading = "lazy";
+      // the artwork is ~200 KB: show the tiny sprite until it arrives
+      if (w.p.sprite_url) img.style.background = `url("${w.p.sprite_url}") center / contain no-repeat`;
+      img.addEventListener("load", () => { img.style.background = ""; }, { once: true });
       img.src = w.p.artwork_url || w.p.sprite_url;
       img.addEventListener("error", () => {
         if (w.p.sprite_url && img.src !== w.p.sprite_url) img.src = w.p.sprite_url;
@@ -257,6 +287,7 @@
     $("sopa-time").textContent = fmtTime(secs);
     $("sopa-win-line").textContent = `Nivel ${level} en ${fmtTime(secs)} · mejor: ${fmtTime(best)}`;
     $("sopa-win").classList.remove("hidden");
+    Celebrate.start($("sopa-win"), puzzle.words.map((w) => w.p));
     $("sopa-next").focus({ preventScroll: true });
   }
 

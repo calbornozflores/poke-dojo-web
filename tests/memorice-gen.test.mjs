@@ -144,3 +144,60 @@ test("a perfect-memory player scores ~1 and gains Elo on a mid board, blind or n
   const u = M.eloUpdate(1000, 30, M.opponentRating(p, true), M.performanceScore(0, p, true));
   assert.ok(u.delta > 0);
 });
+
+// three groups of two: cards 0,1 = A; 2,3 = B; 4,5 = C
+const tiny = () => ({ params: { copies: 2, groups: 3 }, cards: [0, 0, 1, 1, 2, 2].map((gid, idx) => ({ gid, idx })) });
+
+test("mode normal never fails; mode perfect fails on the first miss and then ignores flips", () => {
+  const n = M.createState(tiny());
+  for (let k = 0; k < 3; k++) { M.flip(n, 0); assert.equal(M.flip(n, 2).failed, false); }
+  const s = M.createState(tiny(), "perfect");
+  M.flip(s, 0);
+  assert.equal(M.flip(s, 1).kind, "hit");
+  M.flip(s, 2);
+  assert.equal(M.flip(s, 4).failed, true);
+  assert.equal(M.flip(s, 3).kind, "ignored");
+});
+
+test("mode once: a card may miss once; missing with it again fails, hitting is fine", () => {
+  const s = M.createState(tiny(), "once");
+  M.flip(s, 0);
+  assert.equal(M.flip(s, 2).failed, false);          // 0 and 2 spend their miss
+  M.flip(s, 0);
+  assert.equal(M.flip(s, 1).kind, "hit");            // burned card, but a hit
+  M.flip(s, 4);
+  assert.equal(M.flip(s, 2).failed, true);           // 2 again, even as second card
+});
+
+test("mode once is always winnable with perfect memory, 2..6 copies", () => {
+  for (let copies = 2; copies <= 6; copies++) {
+    for (let seed = 0; seed < 40; seed++) {
+      const dealt = M.deal(pokemon, 12, copies, seed);
+      const s = M.createState(dealt, "once");
+      const seen = new Set();
+      const gid = (i) => dealt.cards[i].gid;
+      const turnUp = (i) => { seen.add(i); return M.flip(s, i); };
+      let won = false;
+      while (!won) {
+        const known = [...seen].filter((i) => !s.found.has(gid(i)));
+        const full = known.find((i) => known.filter((j) => gid(j) === gid(i)).length === copies);
+        const fresh = () => dealt.cards.findIndex((c) => !seen.has(c.idx));
+        const first = full ?? fresh();
+        let r = turnUp(first);
+        while (r.kind === "pending") {
+          const mates = [...seen].filter((i) => gid(i) === gid(first));
+          // only lean on known cards once the whole group is known
+          r = turnUp(mates.length === copies ? mates.find((i) => !s.turn.includes(i)) : fresh());
+        }
+        assert.ok(!r.failed, `failed with copies ${copies}, seed ${seed}`);
+        won = r.won === true;
+      }
+    }
+  }
+});
+
+test("usesPreview: modes force it, normal respects the option", () => {
+  assert.equal(M.usesPreview({ mode: "perfect", preview: false }), true);
+  assert.equal(M.usesPreview({ mode: "once", preview: true }), false);
+  assert.equal(M.usesPreview({ mode: "normal", preview: false }), false);
+});

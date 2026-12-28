@@ -133,8 +133,24 @@ const MemoriceGen = (() => {
   }
 
   // ---- turn state machine ----------------------------------------------
-  function createState(dealt) {
+  // Modes: "normal"; "perfect" (any miss fails the level); "once" (each card may
+  // be part of one miss: turning it again must end in a hit, or the level fails).
+  // "once" is always winnable with perfect memory: while a group is incomplete
+  // its missing copy is among the unseen cards, so a miss only needs fresh ones.
+  const MODES = ["normal", "perfect", "once"];
+
+  // The modes fix the preview; only "normal" lets the player choose.
+  function usesPreview(options) {
+    if (options.mode === "perfect") return true;
+    if (options.mode === "once") return false;
+    return options.preview;
+  }
+
+  function createState(dealt, mode = "normal") {
     return {
+      mode,
+      burned: new Set(),       // card indices already used in a miss
+      failed: false,
       cards: dealt.cards,
       copies: dealt.params.copies,
       groups: dealt.params.groups,
@@ -150,17 +166,21 @@ const MemoriceGen = (() => {
   //   { kind: "ignored" }
   //   { kind: "pending", cells }          chain still alive
   //   { kind: "hit",  cells, gid, won }   chain completed, group stays up
-  //   { kind: "miss", cells }             chain broken; caller turns `cells` down
+  //   { kind: "miss", cells, failed }     chain broken; caller turns `cells` down
+  //                                       (failed: the mode ends the level here)
   // `cells` is every card flipped this turn, including this one.
   function flip(state, idx) {
     const card = state.cards[idx];
-    if (!card || state.found.has(card.gid) || state.turn.includes(idx)) return { kind: "ignored" };
+    if (state.failed || !card || state.found.has(card.gid) || state.turn.includes(idx)) return { kind: "ignored" };
     state.flips++;
     if (state.turn.length && state.cards[state.turn[0]].gid !== card.gid) {
       const cells = state.turn.concat(idx);
       state.turn = [];
       state.misses++;
-      return { kind: "miss", cells };
+      state.failed = state.mode === "perfect"
+        || (state.mode === "once" && cells.some((i) => state.burned.has(i)));
+      for (const i of cells) state.burned.add(i);
+      return { kind: "miss", cells, failed: state.failed };
     }
     state.turn.push(idx);
     if (state.turn.length === state.copies) {
@@ -264,7 +284,7 @@ const MemoriceGen = (() => {
   return {
     MAX_CARDS, MIN_COPIES, MAX_COPIES, ELO_START,
     mulberry32, sanitizeLevel, sanitizeCopies, paramsFor, difficulty,
-    deal, createState, flip,
+    MODES, usesPreview, deal, createState, flip,
     simulatePerfectBlind, perfectMisses,
     opponentRating, performanceScore, expectedScore, eloUpdate, kFactor,
   };

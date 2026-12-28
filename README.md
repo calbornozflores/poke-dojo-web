@@ -27,10 +27,16 @@ been replaced with plain JavaScript and `localStorage`.
   the whole turn back down. Unbounded level like the sopa (`js/memorice-gen.js`:
   board capped at 96 cards, then look-alikes and a shorter preview keep raising it).
   Variants: a timed preview of all cards on/off, and the number of copies. The clock
-  is informational. **Elo**: each board is an opponent rated by its difficulty; your
+  is informational. Two optional strict modes: *Juego perfecto* (preview on, any miss
+  fails and restarts the level) and *Un error por carta* (no preview, each card may be
+  part of one miss; turning it again must end in a hit). Failing costs the same Elo as
+  abandoning a board. **Elo**: each board is an opponent rated by its difficulty; your
   result is misses vs. a perfect-memory bot's unavoidable misses (0 with preview),
   so hits and misses move your rating; abandoning a board after a miss counts as a
   loss at half weight. Tests: `node --test 'tests/*.test.mjs'`.
+
+Finishing a Sopa or Memorice level starts a party (`js/celebrate.js`): that level's
+Pokémon hop around the screen under confetti until you choose repeat or next level.
 
 Progress — best scores, high scores, your Daily Challenge streak, Sopa levels/times and Memorice Elo/levels — is
 saved to `localStorage` in your own browser. There's no account and no

@@ -16,7 +16,7 @@
 
   let pokemon = null;
   let level = MemoriceGen.sanitizeLevel(Storage.memoriceLevel());
-  let options = Storage.memoriceOptions();     // { preview, copies }
+  let options = Storage.memoriceOptions();     // { preview, copies, mode }
   let dealt = null;
   let state = null;
   let locked = false;           // preview showing or a miss being displayed
@@ -26,10 +26,14 @@
   let timerId = null;
   let previewId = null;
   let missId = null;
-  let boardKey = "";            // identifies the board kind for the Elo/best keys
+  let failId = null;
 
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const MODE_LABELS = { normal: "", perfect: "Juego perfecto", once: "Un error por carta" };
+  const FAIL_MS = 3000;         // "¡Fallaste!" stays this long, then the level restarts
+  const hasPreview = () => MemoriceGen.usesPreview(options);
 
   // ---- options ----------------------------------------------------------
   function saveOptions() { Storage.memoriceSetOptions(options); }
@@ -39,8 +43,15 @@
     $("memo-copies-minus").disabled = options.copies <= MemoriceGen.MIN_COPIES;
     $("memo-copies-plus").disabled = options.copies >= MemoriceGen.MAX_COPIES;
     const btn = $("memo-preview");
-    btn.setAttribute("aria-pressed", String(options.preview));
-    btn.classList.toggle("active", options.preview);
+    btn.setAttribute("aria-pressed", String(hasPreview()));
+    btn.classList.toggle("active", hasPreview());
+    btn.disabled = options.mode !== "normal";      // the modes decide the preview
+    for (const [mode, id] of [["perfect", "memo-perfect"], ["once", "memo-once"]]) {
+      $(id).setAttribute("aria-pressed", String(options.mode === mode));
+      $(id).classList.toggle("active", options.mode === mode);
+    }
+    $("memo-mode-chip").textContent = MODE_LABELS[options.mode];
+    $("memo-mode-chip").classList.toggle("hidden", options.mode === "normal");
   }
 
   function renderElo() {
@@ -71,6 +82,10 @@
   $("memo-copies-minus").addEventListener("click", () => setOptions({ copies: options.copies - 1 }));
   $("memo-copies-plus").addEventListener("click", () => setOptions({ copies: options.copies + 1 }));
   $("memo-preview").addEventListener("click", () => setOptions({ preview: !options.preview }));
+  const toggleMode = (mode) => setOptions({ mode: options.mode === mode ? "normal" : mode });
+  $("memo-perfect").addEventListener("click", () => toggleMode("perfect"));
+  $("memo-once").addEventListener("click", () => toggleMode("once"));
+  $("memo-retry").addEventListener("click", () => newGame());
   $("memo-new").addEventListener("click", () => { forfeitIfPlaying(); newGame(); });
   $("memo-again").addEventListener("click", () => newGame());
   $("memo-next").addEventListener("click", () => setLevel(level + 1));
@@ -91,12 +106,12 @@
 
   function applyElo(score, kScale, won) {
     const params = dealt.params;
-    const opp = MemoriceGen.opponentRating(params, options.preview);
+    const opp = MemoriceGen.opponentRating(params, hasPreview());
     const cur = Storage.memoriceElo();
     const u = MemoriceGen.eloUpdate(cur.elo, cur.games, opp, score, kScale);
     Storage.memoriceSetElo(u.elo, cur.games + 1);
     Storage.memoricePushHistory({
-      t: Date.now(), level: params.level, copies: params.copies, preview: options.preview,
+      t: Date.now(), level: params.level, copies: params.copies, preview: hasPreview(), mode: options.mode,
       groups: params.groups, misses: state.misses, won,
       secs: started ? Math.round((Date.now() - startedAt) / 1000) : 0,
       score: Math.round(score * 1000) / 1000, opp: Math.round(opp), delta: Math.round(u.delta * 10) / 10,
@@ -111,17 +126,19 @@
     clearInterval(timerId);
     clearInterval(previewId);
     clearTimeout(missId);
+    clearTimeout(failId);
   }
 
   function newGame() {
     clearTimers();
     const seed = Math.floor(Math.random() * 4294967296);
     dealt = MemoriceGen.deal(pokemon, level, options.copies, seed);
-    state = MemoriceGen.createState(dealt);
+    state = MemoriceGen.createState(dealt, options.mode);
     started = false;
     finished = false;
     locked = false;
-    boardKey = `${level}:${options.copies}:${options.preview}`;
+    Celebrate.stop();
+    $("memo-fail").classList.add("hidden");
     $("memo-win").classList.add("hidden");
     $("memo-banner").classList.add("hidden");
     $("memo-ready-screen").classList.add("hidden");
@@ -129,16 +146,16 @@
     renderBoard();
     updateStats();
     renderInfo();
-    const best = Storage.memoriceBest(level, options.copies, options.preview);
+    const best = Storage.memoriceBest(level, options.copies, hasPreview(), options.mode);
     $("memo-best").textContent = best === null ? "—" : fmtTime(best);
-    if (options.preview) startPreview();
+    if (hasPreview()) startPreview();
   }
 
   function renderInfo() {
     const p = dealt.params;
-    const opp = Math.round(MemoriceGen.opponentRating(p, options.preview));
+    const opp = Math.round(MemoriceGen.opponentRating(p, hasPreview()));
     let text = `${p.groups} Pokémon × ${p.copies} copias = ${p.cards} cartas · rating del tablero ${opp}`;
-    if (!options.preview) text += " · sin vista previa";
+    if (!hasPreview()) text += " · sin vista previa";
     if (p.saturated) text += " · tamaño máximo: más nivel = más parecidos y menos vista previa";
     $("memo-info").textContent = text;
   }
@@ -291,21 +308,44 @@
       locked = true;
       updateStats();
       for (const i of res.cells) cardEl(i).classList.add("miss");
+      if (res.failed) { fail(); return; }
       missId = setTimeout(() => {
-        for (const i of res.cells) cardEl(i).classList.remove("up", "miss");
+        for (const i of res.cells) {
+          cardEl(i).classList.remove("up", "miss");
+          if (options.mode === "once") {       // next time this card must be a hit
+            cardEl(i).classList.add("burned");
+            cardEl(i).setAttribute("aria-label", `Carta ${i + 1}, sin más errores`);
+          }
+        }
         locked = false;
       }, reduceMotion ? MISS_MS / 2 : MISS_MS);
     }
   });
+
+  // Losing a strict mode costs the same Elo as abandoning a board after a miss.
+  function fail() {
+    clearInterval(timerId);
+    const u = applyElo(0, 0.5, false);
+    $("memo-fail-line").textContent = options.mode === "perfect"
+      ? "En juego perfecto no se permite ningún error."
+      : "Una de esas cartas ya había gastado su único error.";
+    $("memo-fail-elo").textContent = `Elo ${Math.round(u.elo)} (−${Math.abs(u.delta).toFixed(1)})`;
+    // leave the wrong cards in view for a moment before covering the board
+    missId = setTimeout(() => {
+      $("memo-fail").classList.remove("hidden");
+      $("memo-retry").focus({ preventScroll: true });
+      failId = setTimeout(newGame, FAIL_MS);
+    }, MISS_MS);
+  }
 
   function win() {
     clearInterval(timerId);
     const secs = (Date.now() - startedAt) / 1000;
     $("memo-time").textContent = fmtTime(secs);
     const p = dealt.params;
-    const score = MemoriceGen.performanceScore(state.misses, p, options.preview);
+    const score = MemoriceGen.performanceScore(state.misses, p, hasPreview());
     const u = applyElo(score, 1, true);
-    const best = Storage.memoriceRecordTime(level, p.copies, options.preview, Math.round(secs));
+    const best = Storage.memoriceRecordTime(level, p.copies, hasPreview(), options.mode, Math.round(secs));
     $("memo-best").textContent = fmtTime(best);
     $("memo-win-n").textContent = String(level);
     $("memo-win-line").textContent =
@@ -313,7 +353,9 @@
     const sign = u.delta >= 0 ? "+" : "−";
     $("memo-win-elo").textContent =
       `Elo ${Math.round(u.elo)} (${sign}${Math.abs(u.delta).toFixed(1)}) · rendimiento ${Math.round(u.score * 100)}%`;
+    $("memo-win-kicker").textContent = state.misses === 0 ? "¡Perfecto, sin fallos!" : "¡Completado!";
     $("memo-win").classList.remove("hidden");
+    Celebrate.start($("memo-win"), dealt.pokemon);
     $("memo-next").focus({ preventScroll: true });
   }
 

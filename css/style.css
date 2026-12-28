@@ -740,7 +740,7 @@ input[type="text"]:focus, input[type="number"]:focus {
 }
 .sopa-cell.sel, .sopa-cell.found { color: #fff; }
 
-/* hidden-Pokémon list: dense rows, artwork and name share one size (--row) */
+/* hidden-Pokémon list: dense rows, artwork and name share one size (--row, set by layoutSopa()) */
 .sopa-words { flex: none; --row: 28px; }
 .sopa-cards {
   display: grid; grid-auto-flow: column; gap: 2px 0.6rem;
@@ -872,9 +872,25 @@ main.memo-main { max-width: none; padding: 0.7rem 0.6rem 0.4rem; text-align: cen
 .memo-win-actions { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.8rem; }
 .memo-win-actions .memo-mini { font-size: 0.9rem; padding: 0.35rem 0.9rem; }
 
+/* level-complete party (celebrate.js): no blur here, it would trap the fixed canvas inside the board */
+.memo-win.party { z-index: 3; background: rgba(15, 15, 26, 0.55); backdrop-filter: none; }
+.party-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.memo-win.party .memo-win-card { position: relative; animation: party-pop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes party-pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* strict modes */
+.memo-mode-chip { border-color: var(--yellow); color: var(--yellow); font-weight: 600; }
+.memo-toggle:disabled { opacity: 0.5; cursor: default; }
+.memo-win#memo-fail { z-index: 3; }
+.memo-fail-card { border-color: var(--red); }
+.memo-fail-card .memo-win-kicker { color: var(--red); font-size: 1.3rem; }
+.memo-card.burned .memo-back { border: 2px solid var(--yellow); }
+.memo-card.burned .memo-back::after { content: "!"; color: var(--yellow); font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; }
+
 @media (max-width: 768px) {
   .memo-board { gap: 0.2rem; padding: 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .memo-inner { transition: none; }
+  .memo-win.party .memo-win-card { animation: none; }
 }
